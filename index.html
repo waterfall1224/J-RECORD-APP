@@ -56,10 +56,10 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .fixture-meta,.fixture-footer{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11px;color:var(--muted)}.fixture-meta span:first-child{color:var(--accent);font-weight:700}.fixture-scoreboard{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px;text-align:center;margin:16px 0 10px}.fixture-scoreboard span{font-size:13px;font-weight:750;overflow-wrap:anywhere}.fixture-scoreboard strong{font-size:24px;font-variant-numeric:tabular-nums;white-space:nowrap}.fixture-venue{display:block;font-size:11px;color:var(--muted);text-align:center;overflow-wrap:anywhere;margin-bottom:12px}.fixture-footer{padding-top:11px;border-top:1px solid var(--line);align-items:center}.accent-text{color:var(--accent);font-weight:700}.u{color:#ffcf7a}
 #catalogFormNote{padding:12px;background:#1b352b;border:1px solid #395344;border-radius:12px;color:#d2f3d9}
 #catalogMore{width:100%;margin:10px 0}
-</style>
+.player-row{display:grid;grid-template-columns:20px minmax(0,1fr) 40px 40px 52px;gap:7px;align-items:center;text-align:left;width:100%;padding:13px 10px;border:0;border-bottom:1px solid #233247;border-radius:0;color:inherit;background:#101c2d}.player-rank{color:#78a4c0;font-size:12px;font-weight:700}.player-name{min-width:0;overflow-wrap:anywhere}.player-name strong{font-size:14px;display:block}.player-name small{font-size:11px;color:#aab8c7;display:block;margin-top:3px}.player-num{text-align:center;font-size:15px}.player-heading{font-size:11px;color:#aab8c7;background:transparent;text-align:center}.player-heading span:nth-child(2){text-align:left}.player-heading span:last-child{font-size:10px}.player-row:active{background:#1a3544}</style>
 </head>
 <body>
-<header class="top"><div><div class="brand">J-RECORD</div><div class="sub">観戦記録 · v4</div></div><button class="secondary" onclick="showPage('settings')">⚙ 設定</button></header>
+<header class="top"><div><div class="brand">J-RECORD</div><div class="sub">観戦記録 · v5</div></div><button class="secondary" onclick="showPage('settings')">⚙ 設定</button></header>
 <main class="wrap">
 <section id="home" class="page active">
  <div class="metrics">
@@ -107,7 +107,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
  <div class="clubhead"><h1 class="heading">マイクラブ観戦成績</h1><button class="secondary" onclick="showPage('settings')">変更</button></div>
  <p id="statClub" class="clubname"></p>
  <div class="field"><label for="year">集計期間（試合日の暦年）</label><select id="year" onchange="renderStats()"></select></div>
- <div id="statMain" class="card" style="margin-top:12px"></div>
+ <div id="statMain" class="card" style="margin-top:12px"></div><button class="primary" style="margin:12px 0" onclick="showPage('players')">選手別観戦成績 →</button>
  <div class="eyebrow">得点・失点</div><div class="metrics statgrid" id="goalStats"></div>
  <div class="eyebrow">連勝・連敗</div><div class="card" id="streakStats"></div>
  <div class="eyebrow">ホーム / アウェイ / 中立地</div><div class="card" id="bySide"></div>
@@ -129,6 +129,18 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
   <button class="primary" type="submit">設定を保存</button>
  </form>
 </section>
+<section id="players" class="page">
+ <div class="clubhead"><h1 class="heading">選手別観戦成績</h1><button class="secondary" onclick="showPage('stats')">戻る</button></div>
+ <div class="card"><div class="metric-label">PLAYER DATA</div><div id="playerCoverage" style="font-weight:700;margin:8px 0"></div><p id="playerMessage" class="hint"></p>
+ <button id="playerImport" class="primary" onclick="document.getElementById('playerFile').click()">選手データを取り込む</button><input id="playerFile" type="file" class="hidden" accept=".zip,.json,application/json,application/zip" onchange="importPlayers(event)">
+ <details style="margin-top:15px"><summary style="color:var(--muted);font-size:14px">取得する試合ID</summary><p class="hint">GitHub Actionsで取得するIDを最大10件ずつコピーします。</p><div class="field"><label for="playerIds" id="playerBatchLabel"></label><textarea id="playerIds" rows="2" readonly></textarea></div><div class="actions"><button class="secondary" id="copyPlayerIds" onclick="copyPlayerIds()">試合IDをコピー</button><button class="secondary" id="prevPlayerIds" onclick="playerOffset=Math.max(0,playerOffset-10);renderPlayers()">前へ</button><button class="secondary" id="nextPlayerIds" onclick="playerOffset+=10;renderPlayers()">次へ</button></div><label class="hint"><input style="width:auto;min-height:0" type="checkbox" onchange="playerRetry=this.checked;playerOffset=0;renderPlayers()"> 取得済みも含める</label></details>
+ </div>
+ <div class="card form" style="margin-top:12px"><div class="two"><div class="field"><label for="playerYear">観戦年</label><select id="playerYear" onchange="playerFilterChanged()"><option value="all">通算</option></select></div><div class="field"><label for="playerTeam">クラブ</label><select id="playerTeam" onchange="playerFilterChanged()"><option value="my">マイクラブ</option></select></div></div>
+ <div class="field"><label for="playerSort">ランキング</label><select id="playerSort" onchange="playerFilterChanged()"><option value="appearances">出場試合数</option><option value="goals">得点</option><option value="assists">アシスト</option><option value="starts">先発</option><option value="minutes">出場時間</option><option value="yellow">イエロー</option><option value="red">レッド</option></select></div></div>
+ <div class="sectionhead"><div class="eyebrow">選手ランキング</div><span id="playerCount" class="hint"></span></div>
+ <div class="player-row player-heading"><span></span><span>選手</span><span>出場</span><span>得点</span><span id="playerExtraHeading">アシスト</span></div><div id="playerList"></div><button id="playerMore" class="secondary hidden" onclick="playerLimit+=60;renderPlayers()">さらに60人表示</button><p id="playerDisclaimer" class="hint"></p>
+</section>
+<section id="playerDetail" class="page"><div class="clubhead"><h1 class="heading">選手詳細</h1><button class="secondary" onclick="showPage('players')">戻る</button></div><div id="playerDetailBody"></div></section>
 <section id="matchDetail" class="page">
  <div class="clubhead"><h1 class="heading">試合の詳細</h1><button class="secondary" onclick="backFromDetail()">戻る</button></div>
  <div id="detailBody"></div>
@@ -203,10 +215,10 @@ let activePage='home',detailRecord=null,detailReturn='record',editingRecord=null
 function showPage(id){
  activePage=id;
  document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===id));
- const navId=id==='matchDetail'?detailReturn:id==='add'?(formReturn==='matchDetail'?detailReturn:formReturn):id;
+ const navId=['players','playerDetail'].includes(id)?'stats':id==='matchDetail'?detailReturn:id==='add'?(formReturn==='matchDetail'?detailReturn:formReturn):id;
  document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===navId));
  if(id==='settings'){$('myClub').value=club.name;$('clubAliases').value=club.aliases.join('\n');}
- render();if(id==='matchDetail')renderDetail();if(id==='catalog')renderCatalog();window.scrollTo(0,0);
+ render();if(id==='matchDetail')renderDetail();if(id==='catalog')renderCatalog();if(id==='players')renderPlayers();if(id==='playerDetail')renderPlayerDetail();window.scrollTo(0,0);
 }
 function clearFormError(){$('formError').innerHTML='';$('formError').classList.add('hidden');}
 function formError(message,duplicate=null){
@@ -409,7 +421,7 @@ function openCatalogDb(){
 async function loadCatalog(){
  try{const db=await openCatalogDb();catalog=await new Promise((ok,no)=>{const req=db.transaction('catalog','readonly').objectStore('catalog').get('fixtures');req.onsuccess=()=>ok(Array.isArray(req.result)?req.result:[]);req.onerror=()=>no(req.error);});}
  catch(e){catalogMessage='試合データを読み込めませんでした。ファイルから再取り込みしてください。';}
- finally{catalogLoaded=true;refreshCatalogFilters();renderCatalog();}
+ finally{catalogLoaded=true;refreshCatalogFilters();renderCatalog();if(activePage==='players')renderPlayers();}
 }
 async function saveCatalog(next){
  const db=await openCatalogDb();
@@ -418,23 +430,23 @@ async function saveCatalog(next){
 }
 const MAX_INPUT=20*1024*1024;
 // Minimal ZIP reader: only stored/deflated matches.json, no extraction to the filesystem.
-async function readCatalogFile(file){
+async function readCatalogFile(file,entryName='matches.json'){
  if(file.size>MAX_INPUT)throw Error('ファイルが大きすぎます（20MBまで）');
  if(!/\.zip$/i.test(file.name))return JSON.parse(await file.text());
  const buf=await file.arrayBuffer(),v=new DataView(buf),bytes=new Uint8Array(buf);
  let e=-1;
  for(let i=buf.byteLength-22;i>=Math.max(0,buf.byteLength-65557);i--)if(v.getUint32(i,true)===0x06054b50&&i+22+v.getUint16(i+20,true)===buf.byteLength){e=i;break;}
- if(e<0)throw Error('ZIPファイルを読み込めません。ファイルアプリで解凍してmatches.jsonを選択してください。');
+ if(e<0)throw Error('ZIPファイルを読み込めません。ファイルアプリで解凍してJSONを選択してください。');
  let pos=v.getUint32(e+16,true),entry=null;
  for(let i=0;i<v.getUint16(e+10,true);i++){
   if(pos+46>e||v.getUint32(pos,true)!==0x02014b50)throw Error('ZIPの形式が不正です');
   const n=v.getUint16(pos+28,true),extra=v.getUint16(pos+30,true),comment=v.getUint16(pos+32,true);
   if(pos+46+n+extra+comment>e)throw Error('ZIPの形式が不正です');
   const name=new TextDecoder().decode(bytes.subarray(pos+46,pos+46+n));
-  if(name==='matches.json'){if(entry)throw Error('matches.jsonが複数あります');entry={flags:v.getUint16(pos+8,true),method:v.getUint16(pos+10,true),compressed:v.getUint32(pos+20,true),size:v.getUint32(pos+24,true),offset:v.getUint32(pos+42,true)};}
+  if(name===entryName){if(entry)throw Error('対象のJSONが複数あります');entry={flags:v.getUint16(pos+8,true),method:v.getUint16(pos+10,true),compressed:v.getUint32(pos+20,true),size:v.getUint32(pos+24,true),offset:v.getUint32(pos+42,true)};}
   pos+=46+n+extra+comment;
  }
- if(!entry||entry.flags&1||entry.size>MAX_INPUT||entry.offset+30>buf.byteLength||v.getUint32(entry.offset,true)!==0x04034b50)throw Error('ZIP内のmatches.jsonを読み込めません。解凍してJSONを選択してください。');
+ if(!entry||entry.flags&1||entry.size>MAX_INPUT||entry.offset+30>buf.byteLength||v.getUint32(entry.offset,true)!==0x04034b50)throw Error('ZIP内の対象JSONを読み込めません。解凍してJSONを選択してください。');
  const off=entry.offset+30+v.getUint16(entry.offset+26,true)+v.getUint16(entry.offset+28,true);
  if(off+entry.compressed>buf.byteLength)throw Error('ZIPが破損しています');
  const payload=bytes.subarray(off,off+entry.compressed);
@@ -443,7 +455,7 @@ async function readCatalogFile(file){
  else if(entry.method===8){
   let reader;
   try{reader=new Blob([payload]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader();}
-  catch{throw Error('このiPhoneではZIPの直接取り込みに対応していません。ファイルアプリで解凍し、matches.jsonを選んでください。');}
+  catch{throw Error('このiPhoneではZIPの直接取り込みに対応していません。ファイルアプリで解凍し、JSONを選んでください。');}
   let total=0,chunks=[];
   for(;;){const x=await reader.read();if(x.done)break;total+=x.value.length;if(total>MAX_INPUT||total>entry.size){await reader.cancel();throw Error('ZIPの展開サイズが不正です');}chunks.push(x.value);}
   decoded=new Uint8Array(total);let at=0;for(const x of chunks){decoded.set(x,at);at+=x.length;}
@@ -513,8 +525,184 @@ function selectFixture(id){
  showPage('add');
 }
 
+// Player data is independent of the user's existing records and match catalog.
+let playerData=[],playerLoaded=false,playerBusy=false,playerMessage='',playerLimit=60,selectedPlayer=null;
+const playerFields=['starts','goals','assists','minutes','yellow','red'];
+const playerLabels={starts:'先発',goals:'得点',assists:'アシスト',minutes:'出場時間（分）',yellow:'イエロー',red:'レッド'};
+const numberOrNull=(v,max=999)=>Number.isInteger(v)&&v>=0&&v<=max?v:null;
+const validId=v=>Number.isSafeInteger(v)&&v>0;
+const array=v=>Array.isArray(v)?v:[];
+function normalizePlayerFixture(r){
+ if(!r||!validId(r.id)||!validId(r.home_id)||!validId(r.away_id)||r.home_id===r.away_id||typeof r.home!=='string'||typeof r.away!=='string'||typeof r.date!=='string'||!['FT','AET','PEN'].includes(r.status))throw Error('試合の選手データ形式が不正です。');
+ const date=isoJst(r.date).slice(0,10),teams=new Map([[r.home_id,jpTeam(r.home)],[r.away_id,jpTeam(r.away)]]);
+ const people=new Map(),starterTeams=new Set();
+ function person(t,p){
+  if(!teams.has(t)||!validId(p?.id))return null;
+  const key=t+':'+p.id;
+  if(!people.has(key))people.set(key,{id:p.id,teamId:t,team:teams.get(t),name:str(p.name)||'選手 '+p.id,appeared:false,starts:null,goals:null,assists:null,minutes:null,yellow:null,red:null});
+  const a=people.get(key);if(str(p.name))a.name=str(p.name);return a;
+ }
+ for(const l of array(r.lineups)){
+  const t=l.team?.id;if(!teams.has(t))continue;
+  if(array(l.startXI).length===11)starterTeams.add(t);
+  for(const x of array(l.startXI)){const p=person(t,x.player);if(p){p.appeared=true;p.starts=1;}}
+  for(const x of array(l.substitutes))person(t,x.player);
+ }
+ for(const t of array(r.players))for(const x of array(t.players)){
+  const p=person(t.team?.id,x.player);if(!p)continue;
+  const s=array(x.statistics)[0]||{},g=s.games||{};
+  p.minutes=numberOrNull(g.minutes,150);
+  if(p.minutes!==null&&p.minutes>0)p.appeared=true;
+  if(g.substitute===false&&p.appeared)p.starts=1;
+  if(g.substitute===true&&p.appeared&&p.starts!==1)p.starts=0;
+  p.goals=numberOrNull(s.goals?.total);p.assists=numberOrNull(s.goals?.assists);
+  p.yellow=numberOrNull(s.cards?.yellow);p.red=numberOrNull(s.cards?.red);
+ }
+ const events=array(r.events),eventGoals=new Map(),eventAssists=new Map(),eventY=new Map(),eventR=new Map(),score=new Map([[r.home_id,0],[r.away_id,0]]);
+ const tally=(map,p)=>{if(p){const k=p.teamId+':'+p.id;map.set(k,(map.get(k)||0)+1);}};
+ const completeEvents=()=>r.status!=='PEN'&&events.length>0&&score.get(r.home_id)===r.home_score&&score.get(r.away_id)===r.away_score;
+ for(const e of events){
+  const t=e.team?.id;if(!teams.has(t))continue;
+  if(e.type==='subst'){const p=person(t,e.assist);if(p){p.appeared=true;if(p.starts!==1)p.starts=0;}const out=person(t,e.player);if(out)out.appeared=true;}
+  if(e.type==='Goal'&&r.status!=='PEN'&&!/missed|cancelled|disallowed/i.test(e.detail||'')){
+   score.set(t,score.get(t)+1);
+   if(!/own goal/i.test(e.detail||'')){const p=person(t,e.player),a=person(t,e.assist);if(p){p.appeared=true;tally(eventGoals,p);}if(a){a.appeared=true;tally(eventAssists,a);}}
+  }
+  if(e.type==='Card'){const p=person(t,e.player);if(/yellow/i.test(e.detail||'')&&!/second/i.test(e.detail||''))tally(eventY,p);if(/red|second yellow/i.test(e.detail||''))tally(eventR,p);}
+ }
+ const rows=[...people.values()].filter(p=>p.appeared).map(p=>{
+  const k=p.teamId+':'+p.id;
+  if(p.starts===null&&starterTeams.has(p.teamId))p.starts=0;
+  // Use actual supplied statistics; fall back to positive observed events, not unverified zeros.
+  if(completeEvents()){
+   if(p.goals===null&&eventGoals.has(k))p.goals=eventGoals.get(k);
+   if(p.assists===null&&eventAssists.has(k))p.assists=eventAssists.get(k);
+   if(p.yellow===null&&eventY.has(k))p.yellow=eventY.get(k);
+   if(p.red===null&&eventR.has(k))p.red=1;
+  }
+  delete p.appeared;return p;
+ });
+ return {id:r.id,date,home:jpTeam(r.home),away:jpTeam(r.away),homeId:r.home_id,awayId:r.away_id,rows};
+}
+function normalizePlayerData(raw){
+ if(raw?.format!=='jrecord-player-data-v1'||!Array.isArray(raw.fixtures)||!raw.fixtures.length||raw.fixtures.length>1000)throw Error('選手データの形式が違います。player-data.jsonを選択してください。');
+ const ids=new Set();return raw.fixtures.map(r=>{const f=normalizePlayerFixture(r);if(ids.has(f.id))throw Error('重複試合IDがあります。');ids.add(f.id);return f;});
+}
+function samePlayerFixture(m,f){return m.date===f.date&&teamKey(m.home)===teamKey(f.home)&&teamKey(m.away)===teamKey(f.away);}
+function observePlayerFixtures(){
+ const byId=new Map(catalog.map(f=>[f.id,f])),byDate=new Map(),details=new Map(playerData.map(f=>[f.id,f])),seen=new Set(),out=[];
+ for(const f of catalog){if(!byDate.has(f.date))byDate.set(f.date,[]);byDate.get(f.date).push(f);}
+ for(const m of seenRows()){
+  let id=null;
+  if(!m.fixtureLinkNeedsReview){
+   const ref=/^api-football:(\d+)$/.exec(m.fixtureRef||'');
+   if(ref){const n=Number(ref[1]),f=byId.get(n)||details.get(n);if(validId(n)&&(!f||samePlayerFixture(m,f)))id=n;}
+   else{const candidates=(byDate.get(m.date)||[]).filter(f=>norm(m.competition)===norm(f.competition)&&samePlayerFixture(m,f));if(candidates.length===1)id=candidates[0].id;}
+  }
+  if(id!==null&&seen.has(id))continue;if(id!==null)seen.add(id);
+  const data=details.get(id);
+  out.push({m,id,data:data&&samePlayerFixture(m,data)?data:null});
+ }
+ return out;
+}
+function playerOutcome(m,home){
+ const d=m.hg-m.ag||((Number.isInteger(m.hp)&&Number.isInteger(m.ap))?m.hp-m.ap:0);
+ if(m.resultPending&&!d)return'u';
+ return d===0?'d':(home?d:-d)>0?'w':'l';
+}
+function playerRows(year='all',team='my'){
+ const out=[];
+ for(const x of observePlayerFixtures()){
+  if(!x.data||year!=='all'&&!x.m.date.startsWith(year+'-'))continue;
+  for(const p of x.data.rows){
+   if(team==='my'&&!isClub(p.team)||team.startsWith('team:')&&teamKey(p.team)!==teamKey(team.slice(5)))continue;
+   out.push({...p,date:x.m.date,fixtureId:x.id,opponent:p.teamId===x.data.homeId?x.m.away:x.m.home,outcome:playerOutcome(x.m,p.teamId===x.data.homeId)});
+  }
+ }
+ return out;
+}
+function aggregatePlayers(rows){
+ const map=new Map();
+ for(const p of rows){
+  if(!map.has(p.id))map.set(p.id,{id:p.id,name:p.name,teams:new Set(),appearances:0,w:0,d:0,l:0,u:0,values:Object.fromEntries(playerFields.map(k=>[k,{sum:0,known:0}]))});
+  const a=map.get(p.id);a.teams.add(p.team);a.appearances++;a[p.outcome]++;
+  for(const k of playerFields)if(p[k]!==null&&p[k]!==undefined){a.values[k].sum+=p[k];a.values[k].known++;}
+ }
+ return [...map.values()].map(a=>({...a,teams:[...a.teams]}));
+}
+function fieldDisplay(a,k){const v=a.values[k];return v.known===0?'—':String(v.sum)+(v.known<a.appearances?'*':'');}
+async function loadPlayerData(){
+ try{const db=await openCatalogDb();playerData=await new Promise((ok,no)=>{const req=db.transaction('catalog','readonly').objectStore('catalog').get('playerDetailsV5');req.onsuccess=()=>ok(Array.isArray(req.result)?req.result:[]);req.onerror=()=>no(req.error);});playerLoaded=true;}
+ catch{playerMessage='保存データを読み込めません。再起動してください。';}
+ if(activePage==='players')renderPlayers();
+}
+async function mergePlayerData(next){
+ const db=await openCatalogDb();
+ // Read and merge within one transaction, so importing later batches never discards previous ones.
+ playerData=await new Promise((ok,no)=>{
+  const tx=db.transaction('catalog','readwrite'),store=tx.objectStore('catalog'),req=store.get('playerDetailsV5');let saved;
+  req.onsuccess=()=>{
+   const map=new Map((Array.isArray(req.result)?req.result:[]).map(f=>[f.id,f]));
+   for(const f of next){
+    const old=map.get(f.id);
+    if(!old){map.set(f.id,f);continue;}
+    // Never replace a richer match with an empty/partial response.
+    if(!samePlayerFixture(old,f)||old.homeId!==f.homeId||old.awayId!==f.awayId)continue;
+    const pm=new Map(old.rows.map(p=>[p.teamId+':'+p.id,p]));
+    for(const p of f.rows){const key=p.teamId+':'+p.id,prev=pm.get(key);if(prev)for(const k of playerFields)if(p[k]===null)p[k]=prev[k];pm.set(key,p);}
+    map.set(f.id,{...f,rows:[...pm.values()]});
+   }
+   saved=[...map.values()];store.put(saved,'playerDetailsV5');
+  };
+  req.onerror=()=>no(req.error);tx.oncomplete=()=>ok(saved);tx.onerror=()=>no(tx.error);tx.onabort=()=>no(tx.error||Error('保存中断'));
+ });
+}
+async function importPlayers(e){
+ const file=e.target.files[0];e.target.value='';if(!file||playerBusy||!playerLoaded)return;
+ playerBusy=true;playerMessage='読み込み中…';renderPlayers();
+ try{const next=normalizePlayerData(await readCatalogFile(file,'player-data.json'));await mergePlayerData(next);playerMessage=next.length+'試合の選手データを取り込みました。';showToast(playerMessage);}
+ catch(err){playerMessage=String(err.message||'取り込みできませんでした。');}
+ finally{playerBusy=false;renderPlayers();}
+}
+let playerRetry=false,playerOffset=0;
+function eligibleIds(){return observePlayerFixtures().filter(x=>x.id!==null&&(playerRetry||!x.data?.rows.length)).map(x=>x.id);}
+function playerIdBatch(){return eligibleIds().slice(playerOffset,playerOffset+10).join('-');}
+async function copyPlayerIds(){
+ const input=$('playerIds');if(!input.value)return;
+ try{await navigator.clipboard.writeText(input.value);showToast('試合IDをコピーしました');}catch{input.focus();input.select();showToast('長押ししてコピーしてください');}
+}
+function playerFilterChanged(){playerLimit=60;renderPlayers();}
+function renderPlayers(){
+ const obs=observePlayerFixtures(),available=obs.filter(x=>x.data?.rows.length).length,unknown=obs.filter(x=>x.id===null).length;
+ $('playerCoverage').textContent=available+' / '+obs.length+' 観戦試合の選手データ取得済み'+(unknown?' ・ 試合ID未特定 '+unknown+'件':'');
+ $('playerMessage').textContent=playerMessage||(!playerLoaded?'保存データを確認中…':'取得したデータはこの端末にのみ保存されます。');
+ $('playerImport').disabled=!playerLoaded||playerBusy;
+ const ids=eligibleIds();if(playerOffset>=ids.length)playerOffset=0;
+ $('playerIds').value=playerIdBatch();$('playerBatchLabel').textContent=ids.length?String(playerOffset+1)+'〜'+Math.min(playerOffset+10,ids.length)+' / '+ids.length+'件':'対象の試合IDはありません';
+ $('copyPlayerIds').disabled=!ids.length;$('nextPlayerIds').disabled=playerOffset+10>=ids.length;$('prevPlayerIds').disabled=playerOffset===0;
+ const years=[...new Set(obs.map(x=>x.m.date.slice(0,4)))].sort().reverse(),teams=[...new Set(obs.flatMap(x=>[x.m.home,x.m.away]))].sort((a,b)=>a.localeCompare(b,'ja'));
+ const year=$('playerYear'),team=$('playerTeam'),y=year.value||'all',t=team.value||'my';
+ year.innerHTML=optionMarkup([['all','通算'],...years.map(x=>[x,x+'年'])]);year.value=years.includes(y)?y:'all';
+ team.innerHTML=optionMarkup([['my','マイクラブ'],['all','全クラブ'],...teams.map(x=>['team:'+x,x])]);team.value=t==='all'||t==='my'||teams.some(x=>'team:'+x===t)?t:'my';
+ const sort=$('playerSort').value||'appearances',rows=playerRows(year.value,team.value),players=aggregatePlayers(rows);
+ const extra=['starts','minutes','yellow','red'].includes(sort)?sort:'assists';$('playerExtraHeading').textContent=extra==='minutes'?'分':extra==='yellow'?'警告':extra==='red'?'退場':extra==='starts'?'先発':'アシスト';
+ const sortValue=a=>sort==='appearances'?a.appearances:a.values[sort]?.known?a.values[sort].sum:-1;
+ players.sort((a,b)=>sortValue(b)-sortValue(a)||b.appearances-a.appearances||a.name.localeCompare(b.name));
+ $('playerCount').textContent=players.length+'人';
+ $('playerList').innerHTML=players.slice(0,playerLimit).map((a,i)=>'<button class="player-row" onclick="openPlayer('+a.id+')"><span class="player-rank">'+(i+1)+'</span><span class="player-name"><strong>'+esc(a.name)+'</strong><small>'+esc(a.teams.join(' / '))+'</small></span><span class="player-num"><b>'+a.appearances+'</b></span><span class="player-num"><b>'+fieldDisplay(a,'goals')+'</b></span><span class="player-num"><b>'+fieldDisplay(a,extra)+'</b></span></button>').join('')||'<div class="empty">対象の選手データはまだありません。</div>';
+ $('playerMore').classList.toggle('hidden',players.length<=playerLimit);
+ $('playerDisclaimer').textContent='現地観戦した試合のみ集計。— はデータなし、* は一部の試合だけの合計。未取得試合は含みません。選手名はAPI表記です。';
+}
+function openPlayer(id){selectedPlayer=id;showPage('playerDetail');}
+function renderPlayerDetail(){
+ const rows=playerRows($('playerYear').value||'all',$('playerTeam').value||'my').filter(p=>p.id===selectedPlayer),a=aggregatePlayers(rows)[0];
+ if(!a){$('playerDetailBody').innerHTML='<div class="empty">対象の観戦記録がありません。</div>';return;}
+ const known=a.w+a.d+a.l;
+ $('playerDetailBody').innerHTML='<div class="card"><h1 class="heading">'+esc(a.name)+'</h1><p class="clubname">'+esc(a.teams.join(' / '))+'</p><div class="metric">'+a.appearances+'<span style="font-size:14px"> 試合出場</span></div></div><div class="metrics statgrid">'+playerFields.map(k=>tile(playerLabels[k],fieldDisplay(a,k))).join('')+'</div><div class="eyebrow">出場した試合のチーム成績</div><div class="card">'+summary({...a,n:a.appearances})+'</div><div class="eyebrow">観戦した出場試合</div><div class="card">'+rows.sort((a,b)=>b.date.localeCompare(a.date)).map(p=>'<div class="group"><div class="clubhead"><strong>'+esc(p.team)+' vs '+esc(p.opponent)+'</strong><span class="resulttag '+p.outcome+'">'+({w:'勝利',d:'引分',l:'敗戦',u:'未確定'}[p.outcome])+'</span></div><div class="hint">'+esc(p.date)+' · '+(p.starts===1?'先発':p.starts===0?'途中出場':'出場')+' · '+(p.minutes===null?'—':p.minutes+'分')+' · 得点 '+(p.goals??'—')+' / アシスト '+(p.assists??'—')+'</div></div>').join('')+'</div><p class="hint">— はデータなし、* は一部の試合のみの合計。勝敗は現在の観戦記録のスコアで集計します。</p>';
+}
+
 if('serviceWorker'in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(reg=>reg.update()).catch(()=>{}));}
-render();loadCatalog();if(storageFault)alert('保存済みの記録を読み込めません。データ保護のため上書きを停止しました。');
+render();loadCatalog();loadPlayerData();if(storageFault)alert('保存済みの記録を読み込めません。データ保護のため上書きを停止しました。');
 
 </script>
 </body></html>
