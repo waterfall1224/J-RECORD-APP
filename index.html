@@ -26,7 +26,7 @@ button,input,select,textarea{font:inherit}button{cursor:pointer}.top{padding:cal
 .summary small{font-size:10px;color:var(--muted)}
 .w{color:#91e5a0}.d{color:#b7c5d8}.l{color:#ff9297}
 .resultbar{display:flex;height:6px;gap:3px;overflow:hidden;border-radius:8px;background:#243448;margin:12px 0}
-.resultbar span{border-radius:3px}.resultbar .w{background:#91e5a0}.resultbar .d{background:#b7c5d8}.resultbar .l{background:#ff9297}
+.resultbar span{border-radius:3px}.resultbar .w{background:#91e5a0}.resultbar .d{background:#b7c5d8}.resultbar .l{background:#ff9297}.resultbar .u{background:#ffcf7a}
 .resulttag{display:block;text-align:center;font-size:10px;margin-top:5px}
 .match{white-space:normal;overflow-wrap:anywhere}.detail{line-height:1.5}.score{white-space:nowrap;text-align:center}
 .group{padding:12px 0;border-bottom:1px solid var(--line)}.group:last-child{border:0}.group-title{font-size:14px;font-weight:700;overflow-wrap:anywhere}.group-numbers{display:flex;flex-wrap:wrap;gap:8px;margin-top:7px;font-size:12px}.group-numbers b{font-variant-numeric:tabular-nums}.group .hint{margin-top:5px}
@@ -48,20 +48,47 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .form-error{background:#351d29;border-radius:12px;padding:13px;color:#ffb6b8;font-size:13px;line-height:1.6}
 .form-error button{display:block;margin-top:8px}
 #formTitle{margin:14px 0}
+/* v4 */
+.nav{grid-template-columns:repeat(5,1fr)}.nav button{font-size:9px;min-width:0}
+.catalog-import{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.catalog-import .hint{flex:1;min-width:120px;overflow-wrap:anywhere}.catalog-filters{display:grid;gap:10px;margin:16px 0}.catalog-filters .field{min-width:0}
+.fixture-card{width:100%;color:var(--white);font:inherit;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:14px;display:block;padding:14px;margin:9px 0;cursor:pointer}.fixture-card:active{background:var(--panel2)}
+.fixture-meta,.fixture-footer{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11px;color:var(--muted)}.fixture-meta span:first-child{color:var(--accent);font-weight:700}.fixture-scoreboard{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px;text-align:center;margin:16px 0 10px}.fixture-scoreboard span{font-size:13px;font-weight:750;overflow-wrap:anywhere}.fixture-scoreboard strong{font-size:24px;font-variant-numeric:tabular-nums;white-space:nowrap}.fixture-venue{display:block;font-size:11px;color:var(--muted);text-align:center;overflow-wrap:anywhere;margin-bottom:12px}.fixture-footer{padding-top:11px;border-top:1px solid var(--line);align-items:center}.accent-text{color:var(--accent);font-weight:700}.u{color:#ffcf7a}
+#catalogFormNote{padding:12px;background:#1b352b;border:1px solid #395344;border-radius:12px;color:#d2f3d9}
+#catalogMore{width:100%;margin:10px 0}
 </style>
 </head>
 <body>
-<header class="top"><div><div class="brand">J-RECORD</div><div class="sub">観戦記録 · v3</div></div><button class="secondary" onclick="showPage('settings')">⚙ 設定</button></header>
+<header class="top"><div><div class="brand">J-RECORD</div><div class="sub">観戦記録 · v4</div></div><button class="secondary" onclick="showPage('settings')">⚙ 設定</button></header>
 <main class="wrap">
 <section id="home" class="page active">
  <div class="metrics">
   <div class="card"><div class="metric-label">TOTAL MATCHES</div><div class="metric" id="total">0<small> 試合</small></div></div>
   <div class="card"><div class="metric-label">STADIUMS</div><div class="metric" id="venues">0<small> 会場</small></div></div>
  </div>
- <button class="primary" onclick="openAdd()">＋ 観戦記録を追加</button>
+ <button class="primary" onclick="showPage('catalog')">試合を検索してチェックイン</button>
+ <button class="secondary" style="width:100%;margin-top:10px" onclick="openAdd()">＋ 手入力で観戦記録を追加</button>
  <div class="card clubhero" id="clubHome"></div>
  <div class="sectionhead"><div class="eyebrow">LATEST RECORDS</div><span class="muted" style="font-size:10px">最近の観戦</span></div>
  <div id="latest"></div>
+</section>
+<section id="catalog" class="page">
+ <div class="clubhead"><h1 class="heading">試合検索</h1><button class="secondary" onclick="openAdd()">手入力</button></div>
+ <div class="card catalog-import">
+  <span id="catalogStatus" class="hint" role="status">読み込み中…</span>
+  <button id="catalogImport" class="secondary" type="button" onclick="document.getElementById('catalogFile').click()">試合データ取り込み</button>
+  <input id="catalogFile" type="file" accept=".json,.zip,application/json,application/zip" class="hidden" onchange="importCatalog(event)">
+ </div>
+ <p class="hint">取得したZIPまたは解凍したmatches.jsonを選択。試合データはこの端末内に保存され、外部送信しません。</p>
+ <div class="catalog-filters">
+  <div class="two"><div class="field"><label for="catalogYear">年度</label><select id="catalogYear" onchange="catalogFilterChanged()"><option value="all">すべての年度</option></select></div>
+  <div class="field"><label for="catalogComp">大会</label><select id="catalogComp" onchange="catalogFilterChanged()"><option value="all">すべての大会</option><option>J1リーグ</option><option>J2リーグ</option><option>J3リーグ</option><option>ルヴァンカップ</option><option>天皇杯</option></select></div></div>
+  <div class="field"><label for="catalogClub">クラブ</label><select id="catalogClub" onchange="catalogFilterChanged()"><option value="my">マイクラブ</option><option value="all">すべてのクラブ</option></select></div>
+  <div class="field"><label for="catalogQuery">キーワード</label><input id="catalogQuery" placeholder="クラブ・会場・日付など" oninput="catalogFilterChanged()"></div>
+ </div>
+ <div class="sectionhead"><div class="eyebrow">試合一覧</div><span id="catalogCount" class="muted" style="font-size:12px"></span></div>
+ <div id="catalogResults"></div>
+ <button id="catalogMore" class="secondary hidden" type="button" onclick="catalogLimit+=30;renderCatalog()">さらに30試合表示</button>
 </section>
 <section id="record" class="page">
  <div class="sectionhead"><div class="eyebrow">観戦履歴</div><button class="secondary" onclick="openAdd()">＋ 追加</button></div>
@@ -88,7 +115,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
  <div class="eyebrow">大会別成績</div><div class="card" id="byCompetition"></div>
  <div class="eyebrow">対戦相手別成績</div><div class="card" id="byOpponent"></div>
  <div class="eyebrow">スタジアム別成績</div><div class="card" id="byStadium"></div>
- <p class="hint">※ 現地観戦したマイクラブの試合のみ。勝率＝勝ち数÷試合数。PK決着はPKの勝敗を採用し、得失点にはPK戦の点数を含めません。年別は開催日の暦年で集計。連勝・連敗は観戦した試合順です。</p>
+ <p class="hint">※ 現地観戦したマイクラブの試合のみ。勝率＝勝ち数÷勝敗確定試合数。PK点数が未収録の場合は勝敗未確定として扱います。PK決着はPKの勝敗を採用し、得失点にはPK戦の点数を含めません。年別は開催日の暦年で集計。連勝・連敗は観戦した試合順です。</p>
  <div class="eyebrow">全クラブ観戦記録</div><div class="card" id="allStats"></div>
  <div class="eyebrow">データ管理</div>
  <div class="card"><div class="hint">記録はこの端末内に保存されます。機種変更やデータ消去に備えてバックアップしてください。</div><div class="actions"><button class="secondary" onclick="exportData()">データを書き出す</button><button class="secondary" onclick="document.getElementById('importFile').click()">復元する</button><input id="importFile" type="file" accept=".json,application/json" class="hidden" onchange="importData(event)"></div></div>
@@ -110,7 +137,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 </section>
 <section id="add" class="page">
  <div class="clubhead"><h1 id="formTitle" class="heading">観戦記録を追加</h1><button class="secondary" onclick="cancelForm()">閉じる</button></div>
- <form id="matchForm" class="form">
+ <form id="matchForm" class="form"><p id="catalogFormNote" class="hint hidden"></p>
   <div class="field"><label>試合日</label><input name="date" type="date" required></div>
   <div class="field"><label>大会</label><select name="competition"><option>J1リーグ</option><option>J2リーグ</option><option>J3リーグ</option><option>ルヴァンカップ</option><option>天皇杯</option><option>その他</option></select></div>
   <div class="two">
@@ -139,6 +166,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 </main>
 <nav class="nav">
  <button class="active" data-page="home" onclick="showPage('home')"><i>⌂</i>HOME</button>
+ <button data-page="catalog" onclick="showPage('catalog')"><i>⚽</i>MATCH</button>
  <button data-page="record" onclick="showPage('record')"><i>▤</i>RECORD</button>
  <button data-page="stadium" onclick="showPage('stadium')"><i>⌖</i>STADIUM</button>
  <button data-page="stats" onclick="showPage('stats')"><i>▥</i>STATS</button>
@@ -152,9 +180,9 @@ const str=v=>String(v??'').trim();
 const norm=v=>str(v).normalize('NFKC').toLowerCase().replace(/[\s・･.．]/g,'');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const families=[
- ['湘南ベルマーレ','湘南','ベルマーレ','ベルマーレ平塚'],['横浜F・マリノス','横浜FM','横浜Fマリノス','横浜マリノス','マリノス'],['ジェフユナイテッド千葉','ジェフ千葉','千葉','ジェフユナイテッド市原・千葉'],['RB大宮アルディージャ','大宮アルディージャ','大宮','RB大宮'],['東京ヴェルディ','東京V','ヴェルディ'],['FC町田ゼルビア','町田ゼルビア','町田'],['FC東京','FCTOKYO'],['北海道コンサドーレ札幌','コンサドーレ札幌','札幌'],['浦和レッズ','浦和'],['鹿島アントラーズ','鹿島'],['川崎フロンターレ','川崎'],['柏レイソル','柏'],['横浜FC'],['清水エスパルス','清水'],['ジュビロ磐田','磐田'],['ガンバ大阪','G大阪'],['セレッソ大阪','C大阪'],['FC大阪'],['京都サンガF.C.','京都'],['ヴィッセル神戸','神戸'],['名古屋グランパス','名古屋'],['サンフレッチェ広島','広島'],['アビスパ福岡','福岡'],['ファジアーノ岡山','岡山'],['ベガルタ仙台','仙台'],['モンテディオ山形','山形'],['水戸ホーリーホック','水戸'],['大分トリニータ','大分'],['カターレ富山','富山'],['V・ファーレン長崎','長崎'],['FC今治','今治'],['愛媛FC','愛媛'],['徳島ヴォルティス','徳島'],['藤枝MYFC','藤枝'],['ヴァンフォーレ甲府','甲府'],['アルビレックス新潟','新潟'],['サガン鳥栖','鳥栖'],['ヴァンラーレ八戸','八戸'],['ブラウブリッツ秋田','秋田'],['いわきFC','いわき'],['福島ユナイテッドFC','福島'],['ザスパ群馬','ザスパクサツ群馬','群馬'],['SC相模原','相模原'],['松本山雅FC','松本'],['AC長野パルセイロ','長野'],['ツエーゲン金沢','金沢'],['FC岐阜','岐阜'],['アスルクラロ沼津','沼津'],['奈良クラブ','奈良'],['ガイナーレ鳥取','鳥取'],['レノファ山口FC','山口'],['カマタマーレ讃岐','讃岐'],['ギラヴァンツ北九州','北九州'],['ロアッソ熊本','熊本'],['テゲバジャーロ宮崎','宮崎'],['鹿児島ユナイテッドFC','鹿児島'],['FC琉球','琉球'],['高知ユナイテッドSC','高知']
+ ['湘南ベルマーレ','湘南','ベルマーレ','ベルマーレ平塚'],['横浜F・マリノス','横浜FM','横浜Fマリノス','横浜マリノス','マリノス'],['ジェフユナイテッド千葉','ジェフ千葉','千葉','ジェフユナイテッド市原・千葉'],['RB大宮アルディージャ','大宮アルディージャ','大宮','RB大宮'],['東京ヴェルディ','東京V','ヴェルディ'],['FC町田ゼルビア','町田ゼルビア','町田'],['FC東京','FCTOKYO'],['北海道コンサドーレ札幌','コンサドーレ札幌','札幌'],['浦和レッズ','浦和'],['鹿島アントラーズ','鹿島'],['川崎フロンターレ','川崎'],['柏レイソル','柏'],['横浜FC'],['清水エスパルス','清水'],['ジュビロ磐田','磐田'],['ガンバ大阪','G大阪'],['セレッソ大阪','C大阪'],['FC大阪'],['京都サンガF.C.','京都'],['ヴィッセル神戸','神戸'],['名古屋グランパス','名古屋'],['サンフレッチェ広島','広島'],['アビスパ福岡','福岡'],['ファジアーノ岡山','岡山'],['ベガルタ仙台','仙台'],['モンテディオ山形','山形'],['水戸ホーリーホック','水戸'],['大分トリニータ','大分'],['カターレ富山','富山'],['V・ファーレン長崎','長崎'],['FC今治','今治'],['愛媛FC','愛媛'],['徳島ヴォルティス','徳島'],['藤枝MYFC','藤枝'],['ヴァンフォーレ甲府','甲府'],['アルビレックス新潟','新潟'],['サガン鳥栖','鳥栖'],['ヴァンラーレ八戸','八戸'],['ブラウブリッツ秋田','秋田'],['いわきFC','いわき'],['福島ユナイテッドFC','福島'],['ザスパ群馬','ザスパクサツ群馬','群馬'],['SC相模原','相模原'],['松本山雅FC','松本'],['AC長野パルセイロ','長野'],['ツエーゲン金沢','金沢'],['FC岐阜','岐阜'],['アスルクラロ沼津','沼津'],['奈良クラブ','奈良'],['ガイナーレ鳥取','鳥取'],['レノファ山口FC','山口'],['カマタマーレ讃岐','讃岐'],['ギラヴァンツ北九州','北九州'],['ロアッソ熊本','熊本'],['テゲバジャーロ宮崎','宮崎'],['鹿児島ユナイテッドFC','鹿児島'],['FC琉球','琉球'],['高知ユナイテッドSC','高知'],['いわてグルージャ盛岡','岩手','盛岡'],['Y.S.C.C.横浜','YSCC','Y.S.C.C.']
 ];
-const canon=n=>families.find(f=>f.some(x=>norm(x)===norm(n)))?.[0]||str(n);
+const canon=n=>{const name=jpTeam(str(n));return families.find(f=>f.some(x=>norm(x)===norm(name)))?.[0]||name;};
 function validRecord(m){return m&&typeof m==='object'&&typeof m.id==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(m.date)&&typeof m.home==='string'&&typeof m.away==='string'&&str(m.home)&&str(m.away)&&Number.isInteger(m.hg)&&m.hg>=0&&Number.isInteger(m.ag)&&m.ag>=0&&['yes','no'].includes(m.attended);}
 let storageFault=false, matches=[], club={...DEFAULT}, storageSnapshot=null;
 try{
@@ -178,7 +206,7 @@ function showPage(id){
  const navId=id==='matchDetail'?detailReturn:id==='add'?(formReturn==='matchDetail'?detailReturn:formReturn):id;
  document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===navId));
  if(id==='settings'){$('myClub').value=club.name;$('clubAliases').value=club.aliases.join('\n');}
- render();if(id==='matchDetail')renderDetail();window.scrollTo(0,0);
+ render();if(id==='matchDetail')renderDetail();if(id==='catalog')renderCatalog();window.scrollTo(0,0);
 }
 function clearFormError(){$('formError').innerHTML='';$('formError').classList.add('hidden');}
 function formError(message,duplicate=null){
@@ -189,7 +217,7 @@ function formError(message,duplicate=null){
 function resetForm(){
  const f=$('matchForm');
  Array.from(f.querySelectorAll('option[data-legacy]')).forEach(o=>o.remove());f.reset();
- $('pkDetails').open=false;clearFormError();return f;
+ $('pkDetails').open=false;$('catalogFormNote').classList.add('hidden');clearFormError();selectedFixture=null;return f;
 }
 function setFormValue(field,value){
  const v=String(value??'');
@@ -197,7 +225,7 @@ function setFormValue(field,value){
  field.value=v;
 }
 function openAdd(){
- formReturn=activePage==='record'?'record':'home';editingRecord=null;
+ formReturn=activePage==='record'?'record':activePage==='catalog'?'catalog':'home';editingRecord=null;
  const f=resetForm(),d=new Date();
  f.elements.date.value=[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
  $('formTitle').textContent='観戦記録を追加';$('saveRecord').textContent='この試合を保存する';showPage('add');
@@ -229,9 +257,9 @@ function renderDetail(){
  const m=detailRecord;
  if(!m||!matches.includes(m)){$('detailBody').innerHTML='<div class="empty">記録がありません。</div>';$('editRecord').disabled=true;$('deleteRecord').disabled=true;return;}
  $('editRecord').disabled=false;$('deleteRecord').disabled=false;
- const x=perspective(m),result=m.attended==='yes'?(x?({w:'勝利',d:'引き分け',l:'敗戦'}[x.outcome]):'他クラブの観戦'):'未観戦・記録用';
+ const x=perspective(m),result=m.attended==='yes'?(x?({w:'勝利',d:'引き分け',l:'敗戦',u:'PK結果未確認'}[x.outcome]):'他クラブの観戦'):'未観戦・記録用';
  const pk=Number.isInteger(m.hp)&&Number.isInteger(m.ap)?'<div class="hint" style="text-align:center">PK '+m.hp+' − '+m.ap+'</div>':'';
- const info=[['試合日',m.date],['大会',m.competition],['会場',m.stadium||'未入力'],['観戦区分',x?x.venueSide:m.side],['観戦状況',m.attended==='yes'?'現地観戦':'未観戦・記録用']];
+ const info=[['試合日',m.date],['大会',m.competition],['会場',m.stadium||'未入力'],['観戦区分',x?x.venueSide:m.side],['観戦状況',m.attended==='yes'?'現地観戦':'未観戦・記録用'],...(m.fixtureRef?[['試合情報','取り込みデータ'+(m.fixtureLinkNeedsReview?'（要確認）':'')]]:[])];
  $('detailBody').innerHTML='<div class="card"><div class="detail-scoreboard"><div class="detail-team">'+esc(m.home)+'</div><div class="detail-score">'+m.hg+' : '+m.ag+'</div><div class="detail-team">'+esc(m.away)+'</div></div>'+pk+'<div class="resulttag '+(x&&m.attended==='yes'?x.outcome:'muted')+'" style="font-size:13px;margin-bottom:18px">'+esc(result)+'</div><dl class="detail-info">'+info.map(([k,v])=>'<div><dt>'+esc(k)+'</dt><dd>'+esc(v||'未入力')+'</dd></div>').join('')+'</dl></div><div class="eyebrow">観戦メモ</div><div class="card"><p class="memo">'+esc(m.memo||'メモ未入力')+'</p></div>';
 }
 function isClub(n){const key=norm(n);return !!key&&[club.name,...club.aliases].some(a=>norm(a)===key||norm(canon(a))===norm(canon(n)));}
@@ -250,20 +278,20 @@ function perspective(m){
  const gf=h?m.hg:m.ag,ga=h?m.ag:m.hg;
  const pk=gf===ga&&Number.isInteger(m.hp)&&Number.isInteger(m.ap)&&m.hp>=0&&m.ap>=0&&m.hp!==m.ap;
  const diff=gf-ga||(pk?(h?m.hp-m.ap:m.ap-m.hp):0);
- return {...m,gf,ga,outcome:diff>0?'w':diff<0?'l':'d',venueSide:m.side==='中立地'?'中立地':h?'ホーム':'アウェイ',opponent:canon(h?m.away:m.home),pk};
+ return {...m,gf,ga,outcome:m.resultPending&&gf===ga&&!pk?'u':diff>0?'w':diff<0?'l':'d',venueSide:m.side==='中立地'?'中立地':h?'ホーム':'アウェイ',opponent:canon(h?m.away:m.home),pk};
 }
 const sortRecent=(a,b)=>b.date.localeCompare(a.date);
-function count(rows){return rows.reduce((s,m)=>{s[m.outcome]++;s.gf+=m.gf;s.ga+=m.ga;return s;},{w:0,d:0,l:0,gf:0,ga:0,n:rows.length});}
-const rate=s=>s.n?(100*s.w/s.n).toFixed(1)+'%':'—';
+function count(rows){return rows.reduce((s,m)=>{s[m.outcome]++;s.gf+=m.gf;s.ga+=m.ga;return s;},{w:0,d:0,l:0,u:0,gf:0,ga:0,n:rows.length});}
+const rate=s=>(s.n-s.u)>0?(100*s.w/(s.n-s.u)).toFixed(1)+'%':'—';
 const signed=n=>n>0?'+'+n:String(n);
 function streak(rows){
  let last='',run=0,maxW=0,maxL=0;
  [...rows].sort((a,b)=>a.date.localeCompare(b.date)).forEach(m=>{run=m.outcome===last?run+1:1;last=m.outcome;if(last==='w')maxW=Math.max(maxW,run);if(last==='l')maxL=Math.max(maxL,run);});
- return {label:last==='w'?run+'連勝':last==='l'?run+'連敗':last==='d'?'引き分け（連勝・連敗なし）':'—',maxW,maxL};
+ return {label:last==='w'?run+'連勝':last==='l'?run+'連敗':last==='d'?'引き分け（連勝・連敗なし）':last==='u'?'勝敗確認待ち':'—',maxW,maxL};
 }
 function recordRow(m){
  const x=perspective(m),d=m.date.split('-');
- const result=x&&m.attended==='yes'?'<span class="resulttag '+x.outcome+'">'+({w:'勝利',d:'引分',l:'敗戦'}[x.outcome])+'</span>':'<span class="resulttag muted">'+(m.attended==='yes'?'他クラブ':'未観戦')+'</span>';
+ const result=x&&m.attended==='yes'?'<span class="resulttag '+x.outcome+'">'+({w:'勝利',d:'引分',l:'敗戦',u:'PK未確認'}[x.outcome])+'</span>':'<span class="resulttag muted">'+(m.attended==='yes'?'他クラブ':'未観戦')+'</span>';
  return '<button type="button" class="record" onclick="openDetail('+matches.indexOf(m)+')"><span class="datebox"><b>'+Number(d[1])+'/'+Number(d[2])+'</b><span>'+esc(d[0])+'</span></span><span style="min-width:0;flex:1"><span class="match" style="display:block">'+esc(m.home)+' vs '+esc(m.away)+'</span><span class="detail" style="display:block">'+esc(m.competition)+' · '+esc(m.stadium||'会場未入力')+' · '+esc(x?x.venueSide:m.side)+'</span></span><span class="score">'+m.hg+'-'+m.ag+(Number.isInteger(m.hp)&&Number.isInteger(m.ap)?'<span class="detail" style="display:block">PK '+m.hp+'-'+m.ap+'</span>':'')+result+'</span><span class="arrow" aria-hidden="true">›</span></button>';
 }
 function renderHistory(){
@@ -271,9 +299,9 @@ function renderHistory(){
  const arr=matches.filter(m=>norm([m.home,m.away,m.competition,m.stadium].join(' ')).includes(q)&&(scope==='all'||(scope==='club'?!!perspective(m):!perspective(m)))).sort(sortRecent);
  $('history').innerHTML=arr.length?arr.map(recordRow).join(''):'<div class="empty">該当する観戦記録はありません</div>';
 }
-function summary(s){return '<div class="summary"><div><b class="w">'+s.w+'</b><small>勝利</small></div><div><b class="d">'+s.d+'</b><small>引分</small></div><div><b class="l">'+s.l+'</b><small>敗戦</small></div></div><div class="resultbar" aria-hidden="true">'+['w','d','l'].map(k=>s[k]?'<span class="'+k+'" style="flex:'+s[k]+'"></span>':'').join('')+'</div><div class="clubhead"><span class="muted">'+s.n+' 試合</span><strong>勝率 '+rate(s)+'</strong></div>'}
+function summary(s){return '<div class="summary"><div><b class="w">'+s.w+'</b><small>勝利</small></div><div><b class="d">'+s.d+'</b><small>引分</small></div><div><b class="l">'+s.l+'</b><small>敗戦</small></div></div><div class="resultbar" aria-hidden="true">'+['w','d','l','u'].map(k=>s[k]?'<span class="'+k+'" style="flex:'+s[k]+'"></span>':'').join('')+'</div><div class="clubhead"><span class="muted">'+s.n+' 試合'+(s.u?'（未確定 '+s.u+'）':'')+'</span><strong>勝率 '+rate(s)+'</strong></div>'}
 function tile(label,val){return '<div class="card"><div class="metric-label">'+esc(label)+'</div><div class="metric">'+esc(val)+'</div></div>'}
-function groupRow(label,rows){const s=count(rows);return '<div class="group"><div class="group-title">'+esc(label)+'</div><div class="group-numbers"><span>'+s.n+'試合</span><b class="w">'+s.w+'勝</b><b class="d">'+s.d+'分</b><b class="l">'+s.l+'敗</b><span>勝率 '+rate(s)+'</span></div><div class="hint">得点 '+s.gf+' / 失点 '+s.ga+' / 得失点差 '+signed(s.gf-s.ga)+'</div></div>'}
+function groupRow(label,rows){const s=count(rows);return '<div class="group"><div class="group-title">'+esc(label)+'</div><div class="group-numbers"><span>'+s.n+'試合</span><b class="w">'+s.w+'勝</b><b class="d">'+s.d+'分</b><b class="l">'+s.l+'敗</b>'+(s.u?'<span class="u">未確定 '+s.u+'</span>':'')+'<span>勝率 '+rate(s)+'</span></div><div class="hint">得点 '+s.gf+' / 失点 '+s.ga+' / 得失点差 '+signed(s.gf-s.ga)+'</div></div>'}
 function groups(rows,key,order){const map=new Map;rows.forEach(m=>{const k=key(m)||'未入力';if(!map.has(k))map.set(k,[]);map.get(k).push(m);});const labels=order||[...map.keys()].sort((a,b)=>map.get(b).length-map.get(a).length||a.localeCompare(b,'ja'));return labels.length?labels.map(k=>groupRow(k,map.get(k)||[])).join(''):'<p class="hint">対象の観戦記録がありません。</p>';}
 const seenRows=()=>matches.filter(m=>m.attended==='yes');
 const clubRows=()=>seenRows().map(perspective).filter(Boolean);
@@ -314,7 +342,12 @@ function submitRecord(f){
  const localId=old?.id||(globalThis.crypto?.randomUUID?.()||String(Date.now())+'-'+Math.random());
  const m={...(old||{source:'manual'}),id:localId,date,competition:f.get('competition'),home,away,stadium:str(f.get('stadium')),side:f.get('side'),attended:f.get('attended'),hg,ag,memo:f.get('memo')};
  if(pk){m.hp=Number(hp);m.ap=Number(ap);}else{delete m.hp;delete m.ap;}
- const duplicate=duplicateOf(m,old);
+ const sourceFixture=selectedFixture;
+ if(sourceFixture&&m.date===sourceFixture.date&&norm(m.competition)===norm(sourceFixture.competition)&&teamKey(m.home)===teamKey(sourceFixture.home)&&teamKey(m.away)===teamKey(sourceFixture.away)){
+  m.source='api-football';m.fixtureRef=catalogRef(sourceFixture);m.fixtureStatus=sourceFixture.status;m.fixtureSeason=sourceFixture.season;
+ }
+ if(m.fixtureStatus==='PEN'&&hg===ag&&!pk)m.resultPending=true;else delete m.resultPending;
+ const duplicate=(m.fixtureRef&&!m.fixtureLinkNeedsReview?matches.find(r=>r!==old&&r.fixtureRef===m.fixtureRef&&!r.fixtureLinkNeedsReview):null)||duplicateOf(m,old);
  if(duplicate){formError('同じ日・大会・対戦カードの記録がすでにあります。重複登録を防ぐため、登録済みの試合を編集してください。',duplicate);return false;}
  // Future provider adapters must revalidate links after manual changes to fixture identity.
  // Keep the reference for reconciliation, but mark it as needing review instead of silently relinking.
@@ -331,8 +364,157 @@ function exportData(){
  const blob=new Blob([JSON.stringify(matches,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='j-record-backup.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
 }
 function importData(e){const file=e.target.files[0];e.target.value='';if(!file)return;const r=new FileReader();r.onload=()=>{try{const data=JSON.parse(r.result);if(!Array.isArray(data)||!data.every(validRecord))throw Error();if(!confirm('現在の観戦記録 '+matches.length+'件を、バックアップの '+data.length+'件に置き換えますか？'))return;if(saveMatches(data)){detailRecord=null;editingRecord=null;showToast('データを復元しました');}}catch{alert('J-RECORDのバックアップファイルを選択してください。');}};r.readAsText(file);}
+// Fixture catalog, stored exclusively on the local device; never uploaded.
+const COMP_NAMES={'J1':'J1リーグ','J2':'J2リーグ','J3':'J3リーグ','Levain Cup':'ルヴァンカップ','Emperor Cup':'天皇杯'};
+const TEAM_JA={
+'Albirex Niigata':'アルビレックス新潟','Arterivo Wakayama':'アルテリーヴォ和歌山','Avispa Fukuoka':'アビスパ福岡','Azul Claro Numazu':'アスルクラロ沼津','Baleine Shimonoseki':'バレイン下関','Beluga Rosso Iwami':'ベルガロッソいわみ','Biwako Seikei College':'びわこ成蹊スポーツ大学','Blaublitz Akita':'ブラウブリッツ秋田','Bundy Onse Kakogawa':'バンディオンセ加古川','Cerezo Osaka':'セレッソ大阪','Chukyo University':'中京大学','Consadole Sapporo':'北海道コンサドーレ札幌','Criacao Shinjuku':'クリアソン新宿','Doshisha University':'同志社大学','Ehime FC':'愛媛FC','FC Gifu':'FC岐阜','FC Ryukyu':'FC琉球','FC Tokushima':'FC徳島','FC Tokyo':'FC東京','Fagiano Okayama':'ファジアーノ岡山','Fuji University':'富士大学','Fujieda MYFC':'藤枝MYFC','Fukui United':'福井ユナイテッドFC','Fukushima United':'福島ユナイテッドFC','Fukuyama City':'福山シティFC','Gainare Tottori':'ガイナーレ鳥取','Gamba Osaka':'ガンバ大阪','Grulla Morioka':'いわてグルージャ盛岡','Hokkaido Tokachi':'北海道十勝スカイアース','Hokuriku University':'北陸大学','Honda':'Honda FC','Honda Lock':'ホンダロックSC','Imabari':'FC今治','Iwaki':'いわきFC','J-Lease FC':'ジェイリースFC','JEF United Chiba':'ジェフユナイテッド千葉','Japan Soccer College':'JAPANサッカーカレッジ','Jobu University':'上武大学','Jubilo Iwata':'ジュビロ磐田','Kagoshima United':'鹿児島ユナイテッドFC','Kamatamare Sanuki':'カマタマーレ讃岐','Kanazawa':'ツエーゲン金沢','Kansai University':'関西大学','Kashima':'鹿島アントラーズ','Kashiwa Reysol':'柏レイソル','Kataller Toyama':'カターレ富山','Kawasaki Frontale':'川崎フロンターレ','Kawasoe Club':'川副クラブ','Kitakyushu':'ギラヴァンツ北九州','Kochi United':'高知ユナイテッドSC','Konan University':'甲南大学','Kyoto Sanga':'京都サンガF.C.','Kyoto Sangyo University':'京都産業大学','Laranja Kyoto':'AS.Laranja Kyoto','Machida Zelvia':'FC町田ゼルビア','Maruyasu Okazaki':'FCマルヤス岡崎','Matsumoto Yamaga':'松本山雅FC','Meiji University':'明治大学','Mito Hollyhock':'水戸ホーリーホック','Montedio Yamagata':'モンテディオ山形','Nagoya Grampus':'名古屋グランパス','Nara Club':'奈良クラブ','Niigata University':'新潟大学','North Asia University':'ノースアジア大学','Oita Trinita':'大分トリニータ','Okinawa SV':'沖縄SV','Omiya Ardija':'大宮アルディージャ','Osaka':'FC大阪','Pacific University':'環太平洋大学','Parceiro Nagano':'AC長野パルセイロ','Renofa Yamaguchi':'レノファ山口FC','Rissho University':'立正大学','Roasso Kumamoto':'ロアッソ熊本','SRC Hiroshima':'SRC広島','Saga LIXIL':'佐賀LIXIL FC','Sagamihara':'SC相模原','Sagan Tosu':'サガン鳥栖','Sanfrecce Hiroshima':'サンフレッチェ広島','Sapporo University':'札幌大学','Saruta Kogyo':'猿田興業','Shimizu S-pulse':'清水エスパルス','Shonan Bellmare':'湘南ベルマーレ','Sony Sendai':'ソニー仙台FC','Suzuka Unlimited':'鈴鹿ポイントゲッターズ','Tegevajaro Miyazaki':'テゲバジャーロ宮崎','Thespakusatsu Gunma':'ザスパ群馬','Tochigi City':'栃木シティ','Tochigi SC':'栃木SC','Toin University':'桐蔭横浜大学','Tokai University Kumamot':'東海大学熊本','Tokushima Vortis':'徳島ヴォルティス','Tokuyama University':'周南公立大学','Tokyo Int. University':'東京国際大学','Tokyo Musashino City':'東京武蔵野ユナイテッドFC','Tokyo Verdy':'東京ヴェルディ','Tonan Maebashi':'tonan前橋','Tsukuba University':'筑波大学','Urawa':'浦和レッズ','Urayasu':'ブリオベッカ浦安','V-varen Nagasaki':'V・ファーレン長崎','Vanraure Hachinohe':'ヴァンラーレ八戸','Veertien Mie':'ヴィアティン三重','Vegalta Sendai':'ベガルタ仙台','Ventforet Kofu':'ヴァンフォーレ甲府','Verspah Oita':'ヴェルスパ大分','Vertfee Yaita':'ヴェルフェ矢板','Vissel Kobe':'ヴィッセル神戸','YSCC':'Y.S.C.C.横浜','Yamagata University':'山形大学','Yamanashi Gakuin':'山梨学院大学','Yokohama F. Marinos':'横浜F・マリノス','Yokohama FC':'横浜FC'
+};
+const VENUE_JA={
+'Lemon Gas Stadium Hiratsuka':'レモンガススタジアム平塚','Kawasaki Todoroki Stadium':'等々力陸上競技場','Uvance Todoroki Stadium by Fujitsu':'Uvanceとどろきスタジアム by Fujitsu','Ajinomoto Stadium':'味の素スタジアム','Japan National Stadium':'国立競技場','Saitama Stadium 2002':'埼玉スタジアム2002','Kashima Soccer Stadium':'カシマサッカースタジアム','Nissan Stadium':'日産スタジアム','NHK Spring Mitsuzawa Football Stadium':'ニッパツ三ツ沢球技場','Fukuda Denshi Arena':'フクダ電子アリーナ','NACK5 Stadium':'NACK5スタジアム大宮','SANKYO FRONTIER Kashiwa Stadium':'三協フロンテア柏スタジアム','Machida Gion Stadium':'町田GIONスタジアム','Yamaha Stadium':'ヤマハスタジアム','IAI Stadium Nihondaira':'IAIスタジアム日本平','Shizuoka Stadium Ecopa':'エコパスタジアム','Toyota Stadium':'豊田スタジアム','Panasonic Stadium Suita':'パナソニックスタジアム吹田','Yodoko Sakura Stadium':'ヨドコウ桜スタジアム','NOEVIR Stadium Kobe':'ノエビアスタジアム神戸','Sanga Stadium by Kyocera':'サンガスタジアム by KYOCERA','Best Denki Stadium':'ベスト電器スタジアム','EDION Stadium':'エディオンスタジアム広島','Edion Peace Wing Hiroshima':'エディオンピースウイング広島','Edion Peace Wing Hiroshima Stadium':'エディオンピースウイング広島','Denka Big Swan Stadium':'デンカビッグスワンスタジアム','Sapporo Dome':'札幌ドーム','Daiwa House Premist Dome':'大和ハウスプレミストドーム','Yurtec Stadium Sendai':'ユアテックスタジアム仙台','ND Soft Stadium':'NDソフトスタジアム山形','K’s Denki Stadium':'ケーズデンキスタジアム水戸','Kanseki Stadium':'カンセキスタジアムとちぎ','Tochigi Green Stadium':'栃木県グリーンスタジアム','Shoda Shoyu Stadium':'正田醤油スタジアム群馬','City Light Stadium':'シティライトスタジアム','Ekimae Real Estate Stadium':'駅前不動産スタジアム','Egao Kenko Stadium':'えがお健康スタジアム','Resonac Dome Oita':'レゾナックドーム大分','Showa Denko Dome Ōita':'昭和電工ドーム大分','Transcosmos Stadium':'トランスコスモススタジアム長崎','Nagasaki Stadium City':'長崎スタジアムシティ','Pocari Sweat Stadium':'鳴門・大塚スポーツパーク ポカリスエットスタジアム','Ningineer Stadium':'ニンジニアスタジアム','Imabari Satoyama Stadium':'今治里山スタジアム','Yume Stadium':'ありがとうサービス.夢スタジアム','Shiranami Stadium':'白波スタジアム','Toyama Athletic Recreation Park Stadium':'富山県総合運動公園陸上競技場','Sunpro Alwin Stadium':'サンプロ アルウィン','Minami Nagano Sports Park Stadium':'長野Uスタジアム','Kanazawa Go Go Curry Stadium':'金沢ゴーゴーカレースタジアム','Ishikawa Seibu Stadium':'石川県西部緑地公園陸上競技場','Fujieda City General Sports Park':'藤枝総合運動公園サッカー場','Prifoods Stadium':'プライフーズスタジアム','Hawaiians Stadium Iwaki':'ハワイアンズスタジアムいわき','Iwaki Greenfield':'いわきグリーンフィールド','Mikuni World Stadium':'ミクニワールドスタジアム北九州','Pikara Stadium':'Pikaraスタジアム','Ishin Me-Life Stadium':'維新みらいふスタジアム','Axis Bird Stadium':'Axisバードスタジアム','Soyu Stadium':'ソユースタジアム','Tapic Kenso Hiyagon Stadium':'タピック県総ひやごんスタジアム','Hanazono Rugby Stadium':'東大阪市花園ラグビー場','Sagamihara Gion Stadium':'相模原ギオンスタジアム','Nagaragawa Stadium':'岐阜メモリアルセンター長良川競技場','Ajinomoto Field Nishigaoka':'味の素フィールド西が丘','J-Village Stadium':'Jヴィレッジスタジアム','Urawa Komaba Stadium':'浦和駒場スタジアム','Ichigo Miyazaki Shintomi Soccer Field':'いちご宮崎新富サッカー場','Unilever Stadium Shintomi':'ユニリーバスタジアム新富'};
+function translated(dict,name){return Object.prototype.hasOwnProperty.call(dict,name)?dict[name]:name;}
+function jpTeam(name){return translated(TEAM_JA,name);}
+function jpVenue(name){return translated(VENUE_JA,name||'');}
+function isoJst(date){
+ const instant=new Date(date);if(!Number.isFinite(instant.getTime()))throw Error('試合日時が不正です');
+ return new Date(instant.getTime()+9*60*60*1000).toISOString().slice(0,19);
+}
+function normalizeCatalog(raw){
+ if(!Array.isArray(raw)||raw.length===0||raw.length>30000)throw Error('試合データの形式が違います。matches.jsonを選択してください。');
+ const ids=new Set();
+ return raw.map((r)=>{
+  if(!r||!Number.isSafeInteger(r.id)||r.id<=0||ids.has(r.id)||!Object.hasOwn(COMP_NAMES,r.competition)||!Number.isInteger(r.season)||r.season<1900||r.season>2100||typeof r.date!=='string'||!/^\d{4}-\d{2}-\d{2}T.*(?:Z|[+-]\d\d:\d\d)$/.test(r.date)||typeof r.home!=='string'||typeof r.away!=='string'||!str(r.home)||!str(r.away)||r.home===r.away||!Number.isSafeInteger(r.home_id)||!Number.isSafeInteger(r.away_id)||r.home_id===r.away_id||typeof r.status!=='string'||!str(r.status))throw Error('試合データに不正な項目または重複IDがあります。');
+  for(const s of [r.home_score,r.away_score])if(s!==null&&(!Number.isInteger(s)||s<0||s>30))throw Error('スコアの形式が不正です。');
+  ids.add(r.id);
+  const jst=isoJst(r.date);
+  return {id:r.id,competition:COMP_NAMES[r.competition],season:r.season,date:jst.slice(0,10),kickoff:jst.slice(11,16),round:str(r.round),home:jpTeam(r.home),away:jpTeam(r.away),homeRaw:r.home,awayRaw:r.away,homeId:r.home_id,awayId:r.away_id,hg:r.home_score,ag:r.away_score,stadium:jpVenue(str(r.stadium)),stadiumRaw:str(r.stadium),status:r.status};
+ }).sort((a,b)=>b.date.localeCompare(a.date)||b.kickoff.localeCompare(a.kickoff)||a.id-b.id);
+}
+let catalog=[],catalogBusy=false,catalogLoaded=false,catalogMessage='',catalogLimit=30,catalogDb=null;
+const catalogRef=f=>'api-football:'+f.id;
+const finished=f=>['FT','AET','PEN'].includes(f.status)&&Number.isInteger(f.hg)&&Number.isInteger(f.ag);
+function linkedRecord(f){
+ const key=fixtureKey(f);
+ return matches.find(m=>(m.fixtureRef===catalogRef(f)&&!m.fixtureLinkNeedsReview)||fixtureKey(m)===key)||null;
+}
+function openCatalogDb(){
+ if(catalogDb)return catalogDb;
+ catalogDb=new Promise((resolve,reject)=>{
+  if(!globalThis.indexedDB){reject(Error('この端末では試合データの保存が利用できません'));return;}
+  const req=indexedDB.open('jrecord_catalog_v4',1);
+  req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains('catalog'))req.result.createObjectStore('catalog');};
+  req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error||Error('データベースを開けません'));
+  req.onblocked=()=>reject(Error('別の画面でアプリを開いています'));
+ }).catch(e=>{catalogDb=null;throw e;});return catalogDb;
+}
+async function loadCatalog(){
+ try{const db=await openCatalogDb();catalog=await new Promise((ok,no)=>{const req=db.transaction('catalog','readonly').objectStore('catalog').get('fixtures');req.onsuccess=()=>ok(Array.isArray(req.result)?req.result:[]);req.onerror=()=>no(req.error);});}
+ catch(e){catalogMessage='試合データを読み込めませんでした。ファイルから再取り込みしてください。';}
+ finally{catalogLoaded=true;refreshCatalogFilters();renderCatalog();}
+}
+async function saveCatalog(next){
+ const db=await openCatalogDb();
+ await new Promise((ok,no)=>{const tx=db.transaction('catalog','readwrite');tx.objectStore('catalog').put(next,'fixtures');tx.oncomplete=ok;tx.onerror=()=>no(tx.error);tx.onabort=()=>no(tx.error||Error('保存が中断されました'));});
+ catalog=next;refreshCatalogFilters();renderCatalog();
+}
+const MAX_INPUT=20*1024*1024;
+// Minimal ZIP reader: only stored/deflated matches.json, no extraction to the filesystem.
+async function readCatalogFile(file){
+ if(file.size>MAX_INPUT)throw Error('ファイルが大きすぎます（20MBまで）');
+ if(!/\.zip$/i.test(file.name))return JSON.parse(await file.text());
+ const buf=await file.arrayBuffer(),v=new DataView(buf),bytes=new Uint8Array(buf);
+ let e=-1;
+ for(let i=buf.byteLength-22;i>=Math.max(0,buf.byteLength-65557);i--)if(v.getUint32(i,true)===0x06054b50&&i+22+v.getUint16(i+20,true)===buf.byteLength){e=i;break;}
+ if(e<0)throw Error('ZIPファイルを読み込めません。ファイルアプリで解凍してmatches.jsonを選択してください。');
+ let pos=v.getUint32(e+16,true),entry=null;
+ for(let i=0;i<v.getUint16(e+10,true);i++){
+  if(pos+46>e||v.getUint32(pos,true)!==0x02014b50)throw Error('ZIPの形式が不正です');
+  const n=v.getUint16(pos+28,true),extra=v.getUint16(pos+30,true),comment=v.getUint16(pos+32,true);
+  if(pos+46+n+extra+comment>e)throw Error('ZIPの形式が不正です');
+  const name=new TextDecoder().decode(bytes.subarray(pos+46,pos+46+n));
+  if(name==='matches.json'){if(entry)throw Error('matches.jsonが複数あります');entry={flags:v.getUint16(pos+8,true),method:v.getUint16(pos+10,true),compressed:v.getUint32(pos+20,true),size:v.getUint32(pos+24,true),offset:v.getUint32(pos+42,true)};}
+  pos+=46+n+extra+comment;
+ }
+ if(!entry||entry.flags&1||entry.size>MAX_INPUT||entry.offset+30>buf.byteLength||v.getUint32(entry.offset,true)!==0x04034b50)throw Error('ZIP内のmatches.jsonを読み込めません。解凍してJSONを選択してください。');
+ const off=entry.offset+30+v.getUint16(entry.offset+26,true)+v.getUint16(entry.offset+28,true);
+ if(off+entry.compressed>buf.byteLength)throw Error('ZIPが破損しています');
+ const payload=bytes.subarray(off,off+entry.compressed);
+ let decoded;
+ if(entry.method===0)decoded=payload;
+ else if(entry.method===8){
+  let reader;
+  try{reader=new Blob([payload]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader();}
+  catch{throw Error('このiPhoneではZIPの直接取り込みに対応していません。ファイルアプリで解凍し、matches.jsonを選んでください。');}
+  let total=0,chunks=[];
+  for(;;){const x=await reader.read();if(x.done)break;total+=x.value.length;if(total>MAX_INPUT||total>entry.size){await reader.cancel();throw Error('ZIPの展開サイズが不正です');}chunks.push(x.value);}
+  decoded=new Uint8Array(total);let at=0;for(const x of chunks){decoded.set(x,at);at+=x.length;}
+ }else throw Error('ZIPの圧縮形式に対応していません。解凍してmatches.jsonを選択してください。');
+ if(decoded.length!==entry.size)throw Error('ZIPの展開に失敗しました');
+ return JSON.parse(new TextDecoder().decode(decoded));
+}
+async function importCatalog(event){
+ const file=event.target.files[0];event.target.value='';if(!file||catalogBusy)return;
+ catalogBusy=true;catalogMessage='データを読み込んでいます…';renderCatalog();
+ try{
+  const next=normalizeCatalog(await readCatalogFile(file));
+  if(catalog.length&&!confirm('現在の試合検索データ '+catalog.length.toLocaleString()+'件を '+next.length.toLocaleString()+'件に置き換えますか？ 観戦履歴は変更しません。')){catalogMessage='';return;}
+  await saveCatalog(next);catalogMessage='取り込み完了：'+next.length.toLocaleString()+'試合';showToast(catalogMessage);
+ }catch(e){catalogMessage=e instanceof SyntaxError?'JSONファイルの形式が不正です。':String(e.message||'試合データを保存できませんでした。');}
+ finally{catalogBusy=false;renderCatalog();}
+}
+function optionMarkup(items){return items.map(([v,l])=>'<option value="'+esc(v)+'">'+esc(l)+'</option>').join('');}
+function refreshCatalogFilters(){
+ const year=$('catalogYear'),clubSelect=$('catalogClub'),prevYear=year.value,prevClub=clubSelect.value;
+ const years=[...new Set(catalog.map(f=>String(f.season)))].sort().reverse();
+ year.innerHTML=optionMarkup([['all','すべての年度'],...years.map(y=>[y,y+'年'])]);year.value=years.includes(prevYear)||prevYear==='all'?prevYear:(years[0]||'all');
+ const teams=[...new Set(catalog.flatMap(f=>[f.home,f.away]))].sort((a,b)=>a.localeCompare(b,'ja'));
+ clubSelect.innerHTML=optionMarkup([['my','マイクラブ'],['all','すべてのクラブ'],...teams.map(t=>['team:'+t,t])]);
+ clubSelect.value=prevClub==='all'||prevClub==='my'||teams.some(t=>'team:'+t===prevClub)?prevClub:'my';
+ catalogLimit=30;
+}
+function filteredCatalog(){
+ const year=$('catalogYear').value||'all',comp=$('catalogComp').value||'all',team=$('catalogClub').value||'my',q=norm($('catalogQuery').value);
+ return catalog.filter(f=>{
+  if(year!=='all'&&String(f.season)!==year)return false;
+  if(comp!=='all'&&f.competition!==comp)return false;
+  if(team==='my'&&!isClub(f.home)&&!isClub(f.away))return false;
+  if(team.startsWith('team:')&&f.home!==team.slice(5)&&f.away!==team.slice(5))return false;
+  if(q&&!norm([f.home,f.away,f.homeRaw,f.awayRaw,f.stadium,f.stadiumRaw,f.date,f.round].join(' ')).includes(q))return false;
+  return true;
+ });
+}
+function renderCatalog(){
+ $('catalogImport').disabled=catalogBusy||!catalogLoaded;
+ $('catalogStatus').textContent=catalogMessage||(!catalogLoaded?'試合データを読み込んでいます…':catalog.length?catalog.length.toLocaleString()+'試合を端末内に保存済み':'試合データはまだ取り込まれていません');
+ if(!catalog.length){$('catalogResults').innerHTML='<div class="empty">試合データを取り込むと、ここで検索できます。</div>';$('catalogCount').textContent='';$('catalogMore').classList.add('hidden');return;}
+ const rows=filteredCatalog();$('catalogCount').textContent=rows.length.toLocaleString()+'試合';
+ // Look up existing records once per render, not once per result.
+ const savedRefs=new Set(matches.filter(m=>m.fixtureRef&&!m.fixtureLinkNeedsReview).map(m=>m.fixtureRef));
+ const savedKeys=new Set(matches.map(fixtureKey));
+ $('catalogResults').innerHTML=rows.slice(0,catalogLimit).map(f=>{
+  const saved=savedRefs.has(catalogRef(f))||savedKeys.has(fixtureKey(f)),ready=finished(f);
+  const status=f.status==='PEN'?'PK決着・点数未収録':f.status==='AET'?'延長終了':ready?'試合終了':'結果未確定';
+  return '<button class="fixture-card" type="button" onclick="selectFixture('+f.id+')"><span class="fixture-meta"><span>'+esc(f.competition)+'</span><span>'+esc(f.date)+' '+esc(f.kickoff)+'</span></span><span class="fixture-scoreboard"><span>'+esc(f.home)+'</span><strong>'+ (ready?f.hg+' : '+f.ag:'—')+'</strong><span>'+esc(f.away)+'</span></span><span class="fixture-venue">'+esc(f.stadium||'会場未収録')+'</span><span class="fixture-footer"><span class="hint">'+esc(status)+'</span><span class="'+(saved?'w':'accent-text')+'">'+(saved?'✓ 登録済み':ready?'観戦記録を追加 ›':'詳細 ›')+'</span></span></button>';
+ }).join('')||'<div class="empty">条件に一致する試合がありません。</div>';
+ $('catalogMore').classList.toggle('hidden',rows.length<=catalogLimit);
+}
+function catalogFilterChanged(){catalogLimit=30;renderCatalog();}
+let selectedFixture=null;
+function selectFixture(id){
+ const f=catalog.find(x=>x.id===id);if(!f)return;
+ const existing=linkedRecord(f);if(existing){openDetail(matches.indexOf(existing),'catalog');return;}
+ if(!finished(f)){alert('このデータには確定スコアがないため、自動入力できません。必要なら手入力してください。');return;}
+ openAdd();formReturn='catalog';selectedFixture=f;
+ const form=$('matchForm');
+ for(const name of ['date','competition','home','away','stadium','hg','ag'])setFormValue(form.elements[name],f[name]);
+ form.elements.side.value=isClub(f.away)?'アウェイ':'ホーム';form.elements.attended.value='yes';
+ $('formTitle').textContent='観戦試合を登録';$('saveRecord').textContent='この試合をチェックイン';
+ $('catalogFormNote').textContent=f.status==='PEN'?'PK決着の点数は未収録です。判明していればPK得点を入力してください。未入力の場合は勝敗未確定として登録できます。':'試合データから自動入力しました。現地観戦・中立地・会場名を確認して保存してください。';
+ $('catalogFormNote').classList.remove('hidden');if(f.status==='PEN')$('pkDetails').open=true;
+ showPage('add');
+}
+
 if('serviceWorker'in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(reg=>reg.update()).catch(()=>{}));}
-render();if(storageFault)alert('保存済みの記録を読み込めません。データ保護のため上書きを停止しました。');
+render();loadCatalog();if(storageFault)alert('保存済みの記録を読み込めません。データ保護のため上書きを停止しました。');
 
 </script>
 </body></html>
