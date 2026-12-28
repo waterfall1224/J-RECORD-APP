@@ -1,7 +1,8 @@
 {
   "name": "J-RECORD",
   "short_name": "J-RECORD",
-  "start_url": "./",
+  "start_url": "/J-RECORD-APP/",
+  "scope": "/J-RECORD-APP/",
   "display": "standalone",
   "background_color": "#07111f",
   "theme_color": "#07111f",
