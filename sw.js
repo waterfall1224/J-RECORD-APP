@@ -1,4 +1,4 @@
-const CACHE='jrecord-pwa-v6.1';
+const CACHE='jrecord-pwa-v7';
 const ASSETS=['./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const c=await caches.open(CACHE);

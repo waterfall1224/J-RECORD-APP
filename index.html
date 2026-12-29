@@ -56,10 +56,13 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .fixture-meta,.fixture-footer{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11px;color:var(--muted)}.fixture-meta span:first-child{color:var(--accent);font-weight:700}.fixture-scoreboard{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px;text-align:center;margin:16px 0 10px}.fixture-scoreboard span{font-size:13px;font-weight:750;overflow-wrap:anywhere}.fixture-scoreboard strong{font-size:24px;font-variant-numeric:tabular-nums;white-space:nowrap}.fixture-venue{display:block;font-size:11px;color:var(--muted);text-align:center;overflow-wrap:anywhere;margin-bottom:12px}.fixture-footer{padding-top:11px;border-top:1px solid var(--line);align-items:center}.accent-text{color:var(--accent);font-weight:700}.u{color:#ffcf7a}
 #catalogFormNote{padding:12px;background:#1b352b;border:1px solid #395344;border-radius:12px;color:#d2f3d9}
 #catalogMore{width:100%;margin:10px 0}
-.player-row{display:grid;grid-template-columns:20px minmax(0,1fr) 40px 40px 52px;gap:7px;align-items:center;text-align:left;width:100%;padding:13px 10px;border:0;border-bottom:1px solid #233247;border-radius:0;color:inherit;background:#101c2d}.player-rank{color:#78a4c0;font-size:12px;font-weight:700}.player-name{min-width:0;overflow-wrap:anywhere}.player-name strong{font-size:14px;display:block}.player-name small{font-size:11px;color:#aab8c7;display:block;margin-top:3px}.player-num{text-align:center;font-size:15px}.player-heading{font-size:11px;color:#aab8c7;background:transparent;text-align:center}.player-heading span:nth-child(2){text-align:left}.player-heading span:last-child{font-size:10px}.player-row:active{background:#1a3544}.player-avatar{width:30px;height:30px;object-fit:cover;border-radius:50%;background:#233247;margin-right:7px;float:left}.player-avatar.large{width:70px;height:70px;float:right;margin:0 0 10px 8px}.player-name{overflow:auto} #connToken{font-size:14px} </style>
+.player-row{display:grid;grid-template-columns:20px minmax(0,1fr) 40px 40px 52px;gap:7px;align-items:center;text-align:left;width:100%;padding:13px 10px;border:0;border-bottom:1px solid #233247;border-radius:0;color:inherit;background:#101c2d}.player-rank{color:#78a4c0;font-size:12px;font-weight:700}.player-name{min-width:0;overflow-wrap:anywhere}.player-name strong{font-size:14px;display:block}.player-name small{font-size:11px;color:#aab8c7;display:block;margin-top:3px}.player-num{text-align:center;font-size:15px}.player-heading{font-size:11px;color:#aab8c7;background:transparent;text-align:center}.player-heading span:nth-child(2){text-align:left}.player-heading span:last-child{font-size:10px}.player-row:active{background:#1a3544}.player-avatar{width:30px;height:30px;object-fit:cover;border-radius:50%;background:#233247;margin-right:7px;float:left}.player-avatar.large{width:70px;height:70px;float:right;margin:0 0 10px 8px}.player-name{overflow:auto} #connToken{font-size:14px} 
+.manual-match-team{width:100%;display:flex;flex-direction:column;gap:5px;text-align:left;align-items:flex-start;overflow-wrap:anywhere}
+#manualMatchList{display:grid;gap:9px}.manual-player{margin:10px 0;display:grid;gap:10px}.manual-player .clubhead{margin-bottom:2px}.manual-player .secondary{padding:7px 12px;font-size:13px}.manual-player .field label{font-size:12px}#manualEditor .hint{font-size:12px}.manual-match-team .hint{font-size:12px}.manual-match-team strong{font-size:15px}.manual-player input,.manual-player select{min-height:44px}
+</style>
 </head>
 <body>
-<header class="top"><div><div class="brand">J-RECORD</div><div class="sub">観戦記録 · v6.1</div></div><button class="secondary" onclick="showPage('settings')">⚙ 設定</button></header>
+<header class="top"><div><div class="brand">J-RECORD</div><div class="sub">観戦記録 · v7</div></div><button class="secondary" onclick="showPage('settings')">⚙ 設定</button></header>
 <main class="wrap">
 <section id="home" class="page active">
  <div class="metrics">
@@ -148,7 +151,8 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 <section id="players" class="page">
  <div class="clubhead"><h1 class="heading">選手別観戦成績</h1><button class="secondary" onclick="showPage('stats')">戻る</button></div>
  <div class="card"><div class="metric-label">PLAYER DATA</div><div id="playerCoverage" style="font-weight:700;margin:8px 0"></div><p id="playerMessage" class="hint"></p>
- <button class="primary" id="syncPlayers" onclick="syncObserved({force:true})">今すぐ選手データを更新</button>
+ <button class="primary" onclick="showPage('manualMatches')">選手成績を手入力する</button>
+ <button class="secondary" style="width:100%;margin-top:10px" id="syncPlayers" onclick="syncObserved({force:true})">今すぐ選手データを更新</button>
  <p class="hint" id="autoPlayerStatus"></p><button class="secondary" style="width:100%;margin:6px 0" onclick="showPage('connection')">自動取得の設定</button>
  <button id="playerImport" class="secondary" style="width:100%" onclick="document.getElementById('playerFile').click()">選手データを取り込む</button><input id="playerFile" type="file" class="hidden" accept=".zip,.json,application/json,application/zip" onchange="importPlayers(event)">
  <details style="margin-top:15px"><summary style="color:var(--muted);font-size:14px">取得する試合ID</summary><p class="hint">GitHub Actionsで取得するIDを最大10件ずつコピーします。</p><div class="field"><label for="playerIds" id="playerBatchLabel"></label><textarea id="playerIds" rows="2" readonly></textarea></div><div class="actions"><button class="secondary" id="copyPlayerIds" onclick="copyPlayerIds()">試合IDをコピー</button><button class="secondary" id="prevPlayerIds" onclick="playerOffset=Math.max(0,playerOffset-10);renderPlayers()">前へ</button><button class="secondary" id="nextPlayerIds" onclick="playerOffset+=10;renderPlayers()">次へ</button></div><label class="hint"><input style="width:auto;min-height:0" type="checkbox" onchange="playerRetry=this.checked;playerOffset=0;renderPlayers()"> 取得済みも含める</label></details>
@@ -159,9 +163,16 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
  <div class="player-row player-heading"><span></span><span>選手</span><span>出場</span><span>得点</span><span id="playerExtraHeading">アシスト</span></div><div id="playerList"></div><button id="playerMore" class="secondary hidden" onclick="playerLimit+=60;renderPlayers()">さらに60人表示</button><p id="playerDisclaimer" class="hint"></p>
 </section>
 <section id="playerDetail" class="page"><div class="clubhead"><h1 class="heading">選手詳細</h1><button class="secondary" onclick="showPage('players')">戻る</button></div><div id="playerDetailBody"></div></section>
+<section id="manualMatches" class="page">
+ <div class="clubhead"><h1 class="heading">選手成績を手入力</h1><button class="secondary" onclick="showPage('players')">戻る</button></div>
+ <p class="hint">入力する観戦試合を選んでください。</p><button class="secondary" style="width:100%;margin-bottom:12px" onclick="openAdd()">＋ 新しい観戦記録を追加する</button><div id="manualMatchList"></div>
+</section>
+<section id="manualPlayers" class="page">
+ <div class="clubhead"><h1 class="heading">選手成績の入力</h1><button class="secondary" onclick="showPage('matchDetail')">戻る</button></div><div id="manualEditor"></div>
+</section>
 <section id="matchDetail" class="page">
  <div class="clubhead"><h1 class="heading">試合の詳細</h1><button class="secondary" onclick="backFromDetail()">戻る</button></div>
- <div id="detailBody"></div><button class="secondary hidden" id="refreshRecord" onclick="refreshSelectedRecord()">この試合の最新データを取得</button>
+ <div id="detailBody"></div><div id="manualMatchLinks"></div><button class="secondary hidden" id="refreshRecord" onclick="refreshSelectedRecord()">この試合の最新データを取得</button>
  <button class="primary" id="editRecord" onclick="openEdit()">✎ 記録を編集する</button>
  <button class="danger-button" id="deleteRecord" onclick="deleteSelected()">この記録を削除する</button>
 </section>
@@ -169,7 +180,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
  <div class="clubhead"><h1 id="formTitle" class="heading">観戦記録を追加</h1><button class="secondary" onclick="cancelForm()">閉じる</button></div>
  <form id="matchForm" class="form"><p id="catalogFormNote" class="hint hidden"></p>
   <div class="field"><label>試合日</label><input name="date" type="date" required></div>
-  <div class="field"><label>大会</label><select name="competition"><option>J1リーグ</option><option>J2リーグ</option><option>J3リーグ</option><option>ルヴァンカップ</option><option>天皇杯</option><option>その他</option></select></div>
+  <div class="field"><label>大会</label><select name="competition"><option>J1リーグ</option><option>J2リーグ</option><option>J3リーグ</option><option>J1百年構想リーグ</option><option>J2・J3百年構想リーグ</option><option>ルヴァンカップ</option><option>天皇杯</option><option>その他</option></select></div>
   <div class="two">
    <div class="field"><label>ホームチーム</label><input name="home" list="clubs" placeholder="例：湘南ベルマーレ" required></div>
    <div class="field"><label>アウェイチーム</label><input name="away" list="clubs" placeholder="例：横浜FM" required></div>
@@ -231,13 +242,17 @@ function saveMatches(next){
 function showToast(msg){$('toast').textContent=msg;$('toast').style.display='block';clearTimeout(showToast.timer);showToast.timer=setTimeout(()=>$('toast').style.display='none',2600);}
 let activePage='home',detailRecord=null,detailReturn='record',editingRecord=null,formReturn='home';
 function showPage(id){
+ if(activePage==='manualPlayers'&&id!=='manualPlayers'&&manualDraft){
+  if(manualDraft.dirty&&!confirm('入力中の選手成績を保存せずに閉じますか？'))return;
+  manualDraft=null;
+ }
  activePage=id;
  document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===id));
- const navId=['players','playerDetail'].includes(id)?'stats':id==='matchDetail'?detailReturn:id==='add'?(formReturn==='matchDetail'?detailReturn:formReturn):id;
+ const navId=['players','playerDetail','manualMatches'].includes(id)||(['matchDetail','manualPlayers'].includes(id)&&['manualMatches','players'].includes(detailReturn)||id==='add'&&formReturn==='manualMatches')?'stats':['matchDetail','manualPlayers'].includes(id)?detailReturn:id==='add'?(formReturn==='matchDetail'?detailReturn:formReturn):id;
  document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===navId));
  if(id==='connection')renderConnection();
  if(id==='settings'){$('myClub').value=club.name;$('clubAliases').value=club.aliases.join('\n');}
- render();if(id==='matchDetail')renderDetail();if(id==='catalog')renderCatalog();if(id==='players')renderPlayers();if(id==='playerDetail')renderPlayerDetail();window.scrollTo(0,0);
+ render();if(id==='matchDetail')renderDetail();if(id==='catalog')renderCatalog();if(id==='players')renderPlayers();if(id==='playerDetail')renderPlayerDetail();if(id==='manualMatches')renderManualMatchPicker();if(id==='manualPlayers')renderManualEditor();window.scrollTo(0,0);
 }
 function clearFormError(){$('formError').innerHTML='';$('formError').classList.add('hidden');}
 function formError(message,duplicate=null){
@@ -256,7 +271,7 @@ function setFormValue(field,value){
  field.value=v;
 }
 function openAdd(){
- formReturn=activePage==='record'?'record':activePage==='catalog'?'catalog':'home';editingRecord=null;
+ formReturn=activePage==='manualMatches'?'manualMatches':activePage==='record'?'record':activePage==='catalog'?'catalog':'home';editingRecord=null;
  const f=resetForm(),d=new Date();
  f.elements.date.value=[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
  $('formTitle').textContent='観戦記録を追加';$('saveRecord').textContent='この試合を保存する';showPage('add');
@@ -286,12 +301,13 @@ function deleteSelected(){
 }
 function renderDetail(){
  const m=detailRecord;
- if(!m||!matches.includes(m)){$('detailBody').innerHTML='<div class="empty">記録がありません。</div>';$('editRecord').disabled=true;$('deleteRecord').disabled=true;return;}
+ if(!m||!matches.includes(m)){$('detailBody').innerHTML='<div class="empty">記録がありません。</div>';$('editRecord').disabled=true;$('deleteRecord').disabled=true;renderManualMatchLinks();return;}
  $('editRecord').disabled=false;$('deleteRecord').disabled=false;$('refreshRecord').classList.toggle('hidden',!connection.enabled||!observePlayerFixtures().some(x=>x.m===m&&x.id!==null));
  const x=perspective(m),result=m.attended==='yes'?(x?({w:'勝利',d:'引き分け',l:'敗戦',u:'結果未確定'}[x.outcome]):'他クラブの観戦'):'未観戦・記録用';
  const pk=Number.isInteger(m.hp)&&Number.isInteger(m.ap)?'<div class="hint" style="text-align:center">PK '+m.hp+' − '+m.ap+'</div>':'';
  const info=[['試合日',m.date],['大会',m.competition],['会場',m.stadium||'未入力'],['観戦区分',x?x.venueSide:m.side],['観戦状況',m.attended==='yes'?'現地観戦':'未観戦・記録用'],...(m.fixtureRef?[['試合情報','取り込みデータ'+(m.fixtureLinkNeedsReview?'（要確認）':'')]]:[])];
  $('detailBody').innerHTML='<div class="card"><div class="detail-scoreboard"><div class="detail-team">'+esc(m.home)+'</div><div class="detail-score">'+(m.awaitingResult?'—':m.hg+' : '+m.ag)+'</div><div class="detail-team">'+esc(m.away)+'</div></div>'+pk+'<div class="resulttag '+(x&&m.attended==='yes'?x.outcome:'muted')+'" style="font-size:13px;margin-bottom:18px">'+esc(result)+'</div><dl class="detail-info">'+info.map(([k,v])=>'<div><dt>'+esc(k)+'</dt><dd>'+esc(v||'未入力')+'</dd></div>').join('')+'</dl></div><div class="eyebrow">観戦メモ</div><div class="card"><p class="memo">'+esc(m.memo||'メモ未入力')+'</p></div>';
+ renderManualMatchLinks();
 }
 function isClub(n){const key=norm(n);return !!key&&[club.name,...club.aliases].some(a=>norm(a)===key||norm(canon(a))===norm(canon(n)));}
 // Local id identifies a user's record; an optional future provider fixtureRef identifies the real fixture.
@@ -391,10 +407,11 @@ function submitRecord(f){
  // Future provider adapters must revalidate links after manual changes to fixture identity.
  // Keep the reference for reconciliation, but mark it as needing review instead of silently relinking.
  const orderedIdentity=r=>JSON.stringify([r.date,norm(r.competition),teamKey(r.home),teamKey(r.away)]);
+ if(old&&hasManual(old)&&manualIdentity(old)!==manualIdentity(m)){formError('手入力の選手成績があるため試合日・大会・対戦カードは変更できません。選手成績の手入力を解除してから変更してください。');return false;}
  if(old?.fixtureRef&&orderedIdentity(old)!==orderedIdentity(m)){m.fixtureLinkNeedsReview=true;m.autoResult=false;}
  if(!saveMatches(old?matches.map(r=>r===old?m:r):[...matches,m]))return false;
  if(old){detailRecord=m;editingRecord=null;showPage('matchDetail');showToast('変更を保存しました');}
- else{showPage(formReturn);showToast('観戦記録を保存しました');}
+ else{if(!sourceFixture&&m.attended==='yes'){detailRecord=m;detailReturn=formReturn;showPage('matchDetail');}else showPage(formReturn);showToast('観戦記録を保存しました');}
  if(m.attended==='yes')startAutoSync();
  return true;
 }
@@ -644,10 +661,10 @@ function playerOutcome(m,home){
 function playerRows(year='all',team='my'){
  const out=[];
  for(const x of observePlayerFixtures()){
-  if(!x.data||year!=='all'&&!x.m.date.startsWith(year+'-'))continue;
-  for(const p of x.data.rows){
+  if(year!=='all'&&!x.m.date.startsWith(year+'-'))continue;
+  for(const side of ['home','away'])for(const p of effectiveSideRows(x.m,x.data,side)){
    if(team==='my'&&!isClub(p.team)||team.startsWith('team:')&&teamKey(p.team)!==teamKey(team.slice(5)))continue;
-   out.push({...p,date:x.m.date,fixtureId:x.id,opponent:p.teamId===x.data.homeId?x.m.away:x.m.home,outcome:playerOutcome(x.m,p.teamId===x.data.homeId)});
+   out.push({...p,date:x.m.date,fixtureId:x.id,opponent:side==='home'?x.m.away:x.m.home,outcome:playerOutcome(x.m,side==='home')});
   }
  }
  return out;
@@ -656,7 +673,7 @@ function aggregatePlayers(rows){
  const map=new Map();
  for(const p of rows){
   if(!map.has(p.id))map.set(p.id,{id:p.id,name:p.name,photo:p.photo,number:p.number,position:p.position,latest:p.date,teams:new Set(),appearances:0,w:0,d:0,l:0,u:0,values:Object.fromEntries(playerFields.map(k=>[k,{sum:0,known:0}]))});
-  const a=map.get(p.id);if(p.date>=a.latest){a.latest=p.date;a.photo=p.photo||a.photo;a.number=p.number;a.position=p.position;}a.teams.add(p.team);a.appearances++;a[p.outcome]++;
+  const a=map.get(p.id);if(p.date>=a.latest){a.latest=p.date;a.name=p.name;a.photo=p.photo||a.photo;a.number=p.number;a.position=p.position;}if(!a.photo&&p.photo)a.photo=p.photo;a.teams.add(p.team);a.appearances++;a[p.outcome]++;
   for(const k of playerFields)if(p[k]!==null&&p[k]!==undefined){a.values[k].sum+=p[k];a.values[k].known++;}
  }
  return [...map.values()].map(a=>({...a,teams:[...a.teams]}));
@@ -665,7 +682,7 @@ function fieldDisplay(a,k){const v=a.values[k];return v.known===0?'—':String(v
 async function loadPlayerData(){
  try{const db=await openCatalogDb();playerData=await new Promise((ok,no)=>{const req=db.transaction('catalog','readonly').objectStore('catalog').get('playerDetailsV5');req.onsuccess=()=>ok(Array.isArray(req.result)?req.result:[]);req.onerror=()=>no(req.error);});playerLoaded=true;}
  catch{playerMessage='保存データを読み込めません。再起動してください。';}
- if(activePage==='players')renderPlayers();
+ if(activePage==='players')renderPlayers();if(activePage==='matchDetail')renderManualMatchLinks();
 }
 async function mergePlayerData(next){
  const db=await openCatalogDb();
@@ -704,8 +721,8 @@ async function copyPlayerIds(){
 }
 function playerFilterChanged(){playerLimit=60;renderPlayers();}
 function renderPlayers(){
- const obs=observePlayerFixtures(),available=obs.filter(x=>x.data?.rows.length).length,unknown=obs.filter(x=>x.id===null).length;
- $('playerCoverage').textContent=available+' / '+obs.length+' 観戦試合の選手データ取得済み'+(unknown?' ・ 試合ID未特定 '+unknown+'件':'');
+ const obs=observePlayerFixtures(),available=obs.filter(x=>['home','away'].some(s=>effectiveSideRows(x.m,x.data,s).length)).length,manual=obs.filter(x=>hasManual(x.m)).length,unknown=obs.filter(x=>x.id===null&&!hasManual(x.m)).length;
+ $('playerCoverage').textContent=available+' / '+obs.length+' 観戦試合に選手データあり'+(manual?' ・ 手入力 '+manual+'試合':'')+(unknown?' ・ 試合ID未特定 '+unknown+'件':'');
  $('playerMessage').textContent=playerMessage||(!playerLoaded?'保存データを確認中…':'取得したデータはこの端末にのみ保存されます。');
  $('playerImport').disabled=!playerLoaded||playerBusy;
  $('autoPlayerStatus').textContent=syncMessage||(connection.enabled?'自動取得ON・アプリを開くと更新します。':'自動取得を利用するには接続設定を済ませてください。');$('syncPlayers').disabled=syncBusy||!connection.enabled;
@@ -721,9 +738,9 @@ function renderPlayers(){
  const sortValue=a=>sort==='appearances'?a.appearances:a.values[sort]?.known?a.values[sort].sum:-1;
  players.sort((a,b)=>sortValue(b)-sortValue(a)||b.appearances-a.appearances||shownPlayerName(a).localeCompare(shownPlayerName(b),'ja'));
  $('playerCount').textContent=players.length+'人';
- $('playerList').innerHTML=players.slice(0,playerLimit).map((a,i)=>'<button class="player-row" onclick="openPlayer('+a.id+')"><span class="player-rank">'+(i+1)+'</span><span class="player-name">'+playerAvatar(a)+'<strong>'+esc(shownPlayerName(a))+'</strong><small>'+esc(a.teams.join(' / ')+(profileLabel(a)?' · '+profileLabel(a):''))+'</small></span><span class="player-num"><b>'+a.appearances+'</b></span><span class="player-num"><b>'+fieldDisplay(a,'goals')+'</b></span><span class="player-num"><b>'+fieldDisplay(a,extra)+'</b></span></button>').join('')||'<div class="empty">対象の選手データはまだありません。</div>';
+ $('playerList').innerHTML=players.slice(0,playerLimit).map((a,i)=>'<button class="player-row" onclick="openPlayer('+esc(JSON.stringify(a.id))+')"><span class="player-rank">'+(i+1)+'</span><span class="player-name">'+playerAvatar(a)+'<strong>'+esc(shownPlayerName(a))+'</strong><small>'+esc(a.teams.join(' / ')+(profileLabel(a)?' · '+profileLabel(a):''))+'</small></span><span class="player-num"><b>'+a.appearances+'</b></span><span class="player-num"><b>'+fieldDisplay(a,'goals')+'</b></span><span class="player-num"><b>'+fieldDisplay(a,extra)+'</b></span></button>').join('')||'<div class="empty">対象の選手データはまだありません。</div>';
  $('playerMore').classList.toggle('hidden',players.length<=playerLimit);
- $('playerDisclaimer').textContent='現地観戦した試合のみ集計。— はデータなし、* は一部の試合だけの合計。未取得試合は含みません。選手名はAPI表記（個別画面で日本語表記に変更できます）。';
+ $('playerDisclaimer').textContent='現地観戦した試合のみ集計。— はデータなし、* は一部の試合だけの合計。未取得試合は含みません。手入力と自動取得を集計します。同じチーム・試合に手入力がある場合は手入力を優先します。';
 }
 function openPlayer(id){selectedPlayer=id;showPage('playerDetail');}
 function renderPlayerDetail(){
@@ -833,6 +850,7 @@ function syncEligible(force=false){
  return observePlayerFixtures().filter(x=>{
   if(x.id===null)return false;
   const waiting=x.m.awaitingResult||x.m.resultPending&&x.m.fixtureStatus==='PEN';
+  if(!waiting&&!force&&manualRowsFor(x.m,'home')&&manualRowsFor(x.m,'away'))return false;
   const missing=!x.data?.rows.length||!x.data.profileV6;
   const t=Number(last[x.id]||0);
   return (force||waiting||missing)&&now-t>(force?30000:waiting?3600000:86400000);
@@ -912,7 +930,7 @@ async function syncObserved({force=false,test=false}={}){
 }
 function startAutoSync(){if(connection.enabled&&activePage!=='add')void syncObserved();}
 function editPlayerName(){
- const id=selectedPlayer;if(!validId(id))return;
+ const id=selectedPlayer;if(!isPlayerId(id))return;
  const name=prompt('選手名の日本語表記（空欄で元に戻す）',playerNames[id]||'');if(name===null)return;
  const next={...playerNames};const v=str(name).slice(0,100);
  if(v)next[id]=v;else delete next[id];
@@ -943,6 +961,144 @@ if(typeof document.addEventListener==='function')document.addEventListener('visi
 if(typeof window.addEventListener==='function')window.addEventListener('focus',startAutoSync);
 if(typeof setInterval==='function')setInterval(()=>{if(document.visibilityState!=='hidden')startAutoSync()},15*60*1000);
 if('serviceWorker'in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(reg=>reg.update()).catch(()=>{}));}
+// v7 manual match appearances. Stored in the record itself, so backups include manual data.
+// An explicit override replaces only the chosen side. API data remains untouched.
+function isPlayerId(id){return validId(id)||typeof id==='string'&&/^manual:[a-zA-Z0-9-]{1,80}$/.test(id);}
+const manualBounds={starts:1,goals:30,assists:30,minutes:150,yellow:2,red:1,number:999};
+function manualIdentity(m){return JSON.stringify([m.date,norm(m.competition),norm(canon(m.home)),norm(canon(m.away))]);}
+function validManualRow(p){
+ return p&&isPlayerId(p.id)&&typeof p.name==='string'&&str(p.name)&&p.name.length<=100&&
+ Object.entries(manualBounds).every(([k,max])=>p[k]==null||numberOrNull(p[k],max)!==null)&&
+ (p.position==null||['G','D','M','F'].includes(p.position));
+}
+function manualRowsFor(m,side){
+ const b=m.manualPlayersV7;
+ if(!b||b.identity!==manualIdentity(m)||!Array.isArray(b[side])||!b[side].length||b[side].length>40||!b[side].every(validManualRow))return null;
+ if(new Set(b[side].map(p=>p.id)).size!==b[side].length)return null;
+ return b[side];
+}
+function hasManual(m){return !!(manualRowsFor(m,'home')||manualRowsFor(m,'away'));}
+function effectiveSideRows(m,data,side){
+ const manual=manualRowsFor(m,side);
+ if(manual)return manual.map(p=>({...p,team:m[side],manual:true}));
+ const teamId=side==='home'?data?.homeId:data?.awayId;
+ return array(data?.rows).filter(p=>p.teamId===teamId);
+}
+function manualDataFor(m){
+ return observePlayerFixtures().find(x=>x.m===m)?.data||null;
+}
+function renderManualMatchLinks(){
+ const m=detailRecord,box=$('manualMatchLinks');if(!m||!matches.includes(m)||m.attended!=='yes'){box.innerHTML='';return;}
+ const data=manualDataFor(m);
+ box.innerHTML='<div class="eyebrow">選手成績</div><div class="card form">'+['home','away'].map(side=>{
+  const saved=manualRowsFor(m,side),count=effectiveSideRows(m,data,side).length;
+  return '<button class="manual-match-team secondary" onclick="openManualPlayers(\''+side+'\')"><strong>'+esc(m[side])+'</strong><span class="hint">'+(saved?'手入力 '+count+'人':count?'自動取得 '+count+'人':'未登録')+' · 選手成績を入力 ›</span></button>';
+ }).join('')+'<p class="hint">最新シーズンなどAPIで取得できない試合も登録できます。</p></div>';
+}
+function renderManualMatchPicker(){
+ const obs=observePlayerFixtures().sort((a,b)=>b.m.date.localeCompare(a.m.date));
+ $('manualMatchList').innerHTML=obs.map(x=>{
+  const h=effectiveSideRows(x.m,x.data,'home').length,a=effectiveSideRows(x.m,x.data,'away').length;
+  return '<button class="manual-match-team secondary" onclick="openDetail('+matches.indexOf(x.m)+',\'manualMatches\')"><strong>'+esc(x.m.home)+' vs '+esc(x.m.away)+'</strong><span class="hint">'+esc(x.m.date)+' · '+esc(x.m.competition)+' · '+(h+a?'登録 '+(h+a)+'人':'未登録')+' ›</span></button>';
+ }).join('')||'<div class="empty">先に観戦記録を追加してください。</div>';
+}
+let manualDraft=null;
+function manualCandidates(team){
+ const map=new Map(),add=(p,t,date)=>{
+  if(!isPlayerId(p.id)||!str(p.name))return;
+  const old=map.get(p.id),same=teamKey(t)===teamKey(team);
+  if(!old||same&&!old.same||same===old.same&&date>=old.date)map.set(p.id,{...p,team:t,date,same});
+ };
+ for(const f of playerData)for(const p of array(f.rows))add(p,p.team,f.date);
+ for(const m of matches)for(const side of ['home','away'])for(const p of manualRowsFor(m,side)||[])add(p,m[side],m.date);
+ return [...map.values()].sort((a,b)=>Number(b.same)-Number(a.same)||shownPlayerName(a).localeCompare(shownPlayerName(b),'ja'));
+}
+function draftPlayer(p={}){
+ return {id:p.id??null,name:shownPlayerName(p)||'',photo:p.photo||null,position:({GK:'G',DF:'D',MF:'M',FW:'F'}[positionLabel(p.position)]||''),...Object.fromEntries(Object.keys(manualBounds).map(k=>[k,p[k]==null?'':String(p[k])]))};
+}
+function openManualPlayers(side){
+ const m=detailRecord;if(!m||!matches.includes(m)||m.attended!=='yes'||!['home','away'].includes(side))return;
+ if(!playerLoaded){showToast('選手データの確認が終わってから操作してください。');return;}
+ const data=manualDataFor(m),rows=effectiveSideRows(m,data,side);
+ manualDraft={recordId:m.id,identity:manualIdentity(m),side,rows:rows.map(draftPlayer),dirty:false};
+ showPage('manualPlayers');
+}
+function manualRecord(){return manualDraft&&matches.find(m=>m.id===manualDraft.recordId&&manualIdentity(m)===manualDraft.identity);}
+function manualError(msg){$('manualError').textContent=msg;$('manualError').classList.toggle('hidden',!msg);}
+function renderManualEditor(){
+ const m=manualRecord();if(!m){$('manualEditor').innerHTML='<div class="empty">記録を開き直してください。</div>';return;}
+ const side=manualDraft.side,rows=manualDraft.rows,candidates=manualCandidates(m[side]),used=new Set(rows.map(p=>p.id));
+ $('manualEditor').innerHTML='<div class="card"><div class="hint">'+esc(m.date)+' · '+esc(m.competition)+'</div><div class="clubname" style="margin:8px 0">'+esc(m[side])+'</div><div class="hint">'+esc(m.home)+' '+m.hg+' - '+m.ag+' '+esc(m.away)+'</div><p class="hint">実際に出場した選手だけを登録。空欄は不明、0は実際に0だった場合に入力してください。手入力したチームは自動取得より優先されます。</p></div>'+
+ '<div class="card form" style="margin-top:12px"><div class="field"><label for="manualExisting">登録済みの選手を追加</label><select id="manualExisting"><option value="">選手を選択</option>'+candidates.filter(p=>!used.has(p.id)).map(p=>'<option value="'+esc(p.id)+'">'+esc(shownPlayerName(p)+' · '+p.team+(p.number!=null?' #'+p.number:''))+'</option>').join('')+'</select></div><button class="secondary" onclick="addExistingManual()">選んだ選手を追加</button><button class="secondary" onclick="addManualRow()">＋ 新しい選手を入力</button><details><summary class="muted">名前をまとめて入力</summary><div class="field" style="margin-top:8px"><textarea id="manualBulk" placeholder="選手名を1行に1人ずつ入力"></textarea></div><button class="secondary" onclick="addBulkManual()">一括追加</button></details></div>'+
+ '<div class="eyebrow">出場選手 '+rows.length+'人</div>'+
+ (rows.map((p,i)=>{
+  const num=(k,label,max)=>'<div class="field"><label>'+label+'</label><input aria-label="'+label+'" type="number" min="0" max="'+max+'" step="1" inputmode="numeric" placeholder="—" value="'+esc(p[k])+'" oninput="updateManualRow('+i+',\''+k+'\',this.value)"></div>';
+  return '<div class="card manual-player"><div class="clubhead"><span class="hint">'+(p.id?'登録済み選手':'新規選手')+'</span><button class="secondary danger" onclick="removeManualRow('+i+')">削除</button></div><div class="field"><label>選手名</label><input maxlength="100" placeholder="例：池田 昌生" value="'+esc(p.name)+'" '+(p.id?'readonly':'')+' oninput="updateManualRow('+i+',\'name\',this.value)"></div><div class="two">'+num('number','背番号',999)+'<div class="field"><label>ポジション</label><select onchange="updateManualRow('+i+',\'position\',this.value)">'+optionMarkup([['','不明'],['G','GK'],['D','DF'],['M','MF'],['F','FW']]).replace('value="'+p.position+'"','value="'+p.position+'" selected')+'</select></div></div>'+
+ '<div class="two"><div class="field"><label>出場区分</label><select onchange="updateManualRow('+i+',\'starts\',this.value)">'+optionMarkup([['','不明'],['1','先発'],['0','途中出場']]).replace('value="'+p.starts+'"','value="'+p.starts+'" selected')+'</select></div>'+num('minutes','出場時間（分）',150)+'</div><div class="two">'+num('goals','得点',30)+num('assists','アシスト',30)+'</div><div class="two">'+num('yellow','イエロー',2)+num('red','レッド',1)+'</div></div>';
+ }).join('')||'<div class="empty">出場選手を追加してください。</div>')+
+ '<button class="secondary" style="width:100%;margin-top:8px" onclick="addManualRow()">＋ 選手を追加</button><div id="manualError" class="form-error hidden" role="alert" style="margin-top:10px"></div><button class="primary" onclick="saveManualPlayers()">このチームの選手成績を保存</button>'+
+ (manualRowsFor(m,side)?'<button class="danger-button" onclick="clearManualPlayers()">手入力を解除して自動取得データに戻す</button>':'');
+}
+function updateManualRow(i,k,v){if(!manualDraft?.rows[i]||!(k==='name'||k==='position'||Object.hasOwn(manualBounds,k)))return;manualDraft.rows[i][k]=v;manualDraft.dirty=true;manualError('');}
+function addManualRow(){if(!manualDraft||manualDraft.rows.length>=40){showToast('1チーム40人まで登録できます。');return;}manualDraft.rows.push(draftPlayer());manualDraft.dirty=true;renderManualEditor();document.querySelectorAll('.manual-player')[manualDraft.rows.length-1]?.scrollIntoView?.({block:'start',behavior:'smooth'});}
+function addExistingManual(){
+ const m=manualRecord();if(!m)return;
+ const choice=$('manualExisting').value,p=manualCandidates(m[manualDraft.side]).find(p=>String(p.id)===choice);
+ if(!p||manualDraft.rows.some(r=>r.id===p.id)){showToast('選手を選択してください。');return;}
+ if(manualDraft.rows.length>=40){showToast('1チーム40人まで登録できます。');return;}
+ const row=draftPlayer(p);for(const k of playerFields)row[k]='';manualDraft.rows.push(row);manualDraft.dirty=true;renderManualEditor();
+}
+function addBulkManual(){
+ const m=manualRecord();if(!m)return;
+ const names=$('manualBulk').value.split(/\r?\n/).map(str).filter(Boolean);
+ if(names.some(n=>n.length>100)||manualDraft.rows.length+names.length>40){showToast('選手名は100文字以内、1チーム40人までです。');return;}
+ const seen=new Set(manualDraft.rows.map(r=>norm(r.name)));
+ for(const name of names){if(seen.has(norm(name)))continue;seen.add(norm(name));manualDraft.rows.push(draftPlayer({name}));}
+ manualDraft.dirty=true;renderManualEditor();
+}
+function removeManualRow(i){if(!manualDraft?.rows[i])return;manualDraft.rows.splice(i,1);manualDraft.dirty=true;renderManualEditor();}
+function validateManualDraft(m,d){
+ if(!d.rows.length||d.rows.length>40)throw Error('出場選手を1〜40人登録してください。全削除の場合は手入力解除を選択してください。');
+ const candidates=manualCandidates(m[d.side]),used=new Set(),usedNames=new Set();
+ const other=d.side==='home'?'away':'home',otherIds=new Set(effectiveSideRows(m,manualDataFor(m),other).map(p=>p.id));
+ return d.rows.map((r,i)=>{
+  const name=str(r.name);if(!name||name.length>100)throw Error((i+1)+'人目の選手名を入力してください。');
+  let id=r.id,photo=r.photo;
+  if(!isPlayerId(id)){
+   const exact=candidates.filter(p=>p.same&&(norm(shownPlayerName(p))===norm(name)||norm(p.name)===norm(name)));
+   if(exact.length>1)throw Error(name+' は同名の登録済み選手がいます。登録済み選手から選び直してください。');
+   if(exact.length===1){id=exact[0].id;photo=exact[0].photo||null;}else id='manual:'+crypto.randomUUID();
+  }
+  if(used.has(id)||otherIds.has(id)||!r.id&&usedNames.has(norm(name)))throw Error(name+' が重複しています。選手を確認してください。');
+  used.add(id);usedNames.add(norm(name));
+  const row={id,name,photo:typeof photo==='string'?photo:null,position:r.position||null};
+  for(const [k,max] of Object.entries(manualBounds)){
+   const v=str(r[k]);if(v===''){row[k]=null;continue;}
+   if(!/^\d+$/.test(v)||numberOrNull(Number(v),max)===null)throw Error(name+'：'+(playerLabels[k]||'背番号')+'は0〜'+max+'の整数を入力してください。');
+   row[k]=Number(v);
+  }
+  if(!validManualRow(row))throw Error('選手データを確認してください。');
+  return row;
+ });
+}
+function saveManualPlayers(){
+ const m=manualRecord();if(!m){manualError('試合が変更されました。開き直してください。');return false;}
+ let rows;try{rows=validateManualDraft(m,manualDraft);}catch(e){manualError(e.message);return false;}
+ const goals=rows.reduce((sum,p)=>sum+(p.goals||0),0),score=m[manualDraft.side==='home'?'hg':'ag'];
+ if(!m.awaitingResult&&goals>score&&!confirm('選手の得点合計がチームのスコアを超えています。入力した値で保存しますか？'))return false;
+ const other=manualDraft.side==='home'?'away':'home',keep=manualRowsFor(m,other);
+ const n={...m,manualPlayersV7:{identity:manualIdentity(m),...(keep?{[other]:keep}:{}),[manualDraft.side]:rows}};
+ if(!saveMatches(matches.map(x=>x===m?n:x)))return false;
+ manualDraft=null;detailRecord=n;showPage('matchDetail');showToast('選手成績を保存しました');return true;
+}
+function clearManualPlayers(){
+ const m=manualRecord();if(!m||!manualRowsFor(m,manualDraft.side))return;
+ if(!confirm('このチームの手入力成績を解除しますか？ 自動取得データがある場合はそちらを表示します。'))return;
+ const n={...m},other=manualDraft.side==='home'?'away':'home',keep=manualRowsFor(m,other);
+ if(keep)n.manualPlayersV7={identity:manualIdentity(m),[other]:keep};else delete n.manualPlayersV7;
+ if(saveMatches(matches.map(x=>x===m?n:x))){manualDraft=null;detailRecord=n;showPage('matchDetail');showToast('手入力を解除しました');}
+}
+
 render();Promise.all([loadCatalog(),loadPlayerData()]).then(()=>{renderConnection();startAutoSync()});if(storageFault)alert('保存済みの記録を読み込めません。データ保護のため上書きを停止しました。');
 
 </script>
