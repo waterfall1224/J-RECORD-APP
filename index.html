@@ -59,10 +59,12 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .player-row{display:grid;grid-template-columns:20px minmax(0,1fr) 40px 40px 52px;gap:7px;align-items:center;text-align:left;width:100%;padding:13px 10px;border:0;border-bottom:1px solid #233247;border-radius:0;color:inherit;background:#101c2d}.player-rank{color:#78a4c0;font-size:12px;font-weight:700}.player-name{min-width:0;overflow-wrap:anywhere}.player-name strong{font-size:14px;display:block}.player-name small{font-size:11px;color:#aab8c7;display:block;margin-top:3px}.player-num{text-align:center;font-size:15px}.player-heading{font-size:11px;color:#aab8c7;background:transparent;text-align:center}.player-heading span:nth-child(2){text-align:left}.player-heading span:last-child{font-size:10px}.player-row:active{background:#1a3544}.player-avatar{width:30px;height:30px;object-fit:cover;border-radius:50%;background:#233247;margin-right:7px;float:left}.player-avatar.large{width:70px;height:70px;float:right;margin:0 0 10px 8px}.player-name{overflow:auto} #connToken{font-size:14px} 
 .manual-match-team{width:100%;display:flex;flex-direction:column;gap:5px;text-align:left;align-items:flex-start;overflow-wrap:anywhere}
 #manualMatchList{display:grid;gap:9px}.manual-player{margin:10px 0;display:grid;gap:10px}.manual-player .clubhead{margin-bottom:2px}.manual-player .secondary{padding:7px 12px;font-size:13px}.manual-player .field label{font-size:12px}#manualEditor .hint{font-size:12px}.manual-match-team .hint{font-size:12px}.manual-match-team strong{font-size:15px}.manual-player input,.manual-player select{min-height:44px}
+
+.roster-player{margin:10px 0;overflow:auto}.roster-player .actions{clear:both}.roster-player button{font-size:13px}.roster-checks{display:grid;gap:5px;margin:10px 0}.roster-checks label{display:flex;align-items:center;gap:10px;min-height:44px;border-bottom:1px solid #263548}.roster-checks input{width:23px;min-height:23px;flex:none;accent-color:var(--accent)}.roster-checks span{font-size:14px}
 </style>
 </head>
 <body>
-<header class="top"><div><div class="brand">J-RECORD</div><div class="sub">観戦記録 · v7</div></div><button class="secondary" onclick="showPage('settings')">⚙ 設定</button></header>
+<header class="top"><div><div class="brand">J-RECORD</div><div class="sub">観戦記録 · v8</div></div><button class="secondary" onclick="showPage('settings')">⚙ 設定</button></header>
 <main class="wrap">
 <section id="home" class="page active">
  <div class="metrics">
@@ -109,7 +111,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 <section id="stats" class="page">
  <div class="clubhead"><h1 class="heading">マイクラブ観戦成績</h1><button class="secondary" onclick="showPage('settings')">変更</button></div>
  <p id="statClub" class="clubname"></p>
- <div class="field"><label for="year">集計期間（試合日の暦年）</label><select id="year" onchange="renderStats()"></select></div>
+ <div class="field"><label for="year">集計期間（シーズン／暦年）</label><select id="year" onchange="renderStats()"></select></div>
  <div id="statMain" class="card" style="margin-top:12px"></div><button class="primary" style="margin:12px 0" onclick="showPage('players')">選手別観戦成績 →</button>
  <div class="eyebrow">得点・失点</div><div class="metrics statgrid" id="goalStats"></div>
  <div class="eyebrow">連勝・連敗</div><div class="card" id="streakStats"></div>
@@ -118,7 +120,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
  <div class="eyebrow">大会別成績</div><div class="card" id="byCompetition"></div>
  <div class="eyebrow">対戦相手別成績</div><div class="card" id="byOpponent"></div>
  <div class="eyebrow">スタジアム別成績</div><div class="card" id="byStadium"></div>
- <p class="hint">※ 現地観戦したマイクラブの試合のみ。勝率＝勝ち数÷勝敗確定試合数。PK点数が未収録の場合は勝敗未確定として扱います。PK決着はPKの勝敗を採用し、得失点にはPK戦の点数を含めません。年別は開催日の暦年で集計。連勝・連敗は観戦した試合順です。</p>
+ <p class="hint">※ 現地観戦したマイクラブの試合のみ。勝率＝勝ち数÷勝敗確定試合数。PK点数が未収録の場合は勝敗未確定として扱います。PK決着はPKの勝敗を採用し、得失点にはPK戦の点数を含めません。年別は開催日の暦年で集計。シーズンは2025年まで暦年、2026年1〜6月を百年構想期、以降7月〜翌年6月で集計（百年構想リーグは大会名を優先）。連勝・連敗は観戦した試合順です。</p>
  <div class="eyebrow">全クラブ観戦記録</div><div class="card" id="allStats"></div>
  <div class="eyebrow">データ管理</div>
  <div class="card"><div class="hint">記録はこの端末内に保存されます。機種変更やデータ消去に備えてバックアップしてください。</div><div class="actions"><button class="secondary" onclick="exportData()">データを書き出す</button><button class="secondary" onclick="document.getElementById('importFile').click()">復元する</button><input id="importFile" type="file" accept=".json,application/json" class="hidden" onchange="importData(event)"></div></div>
@@ -151,17 +153,24 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 <section id="players" class="page">
  <div class="clubhead"><h1 class="heading">選手別観戦成績</h1><button class="secondary" onclick="showPage('stats')">戻る</button></div>
  <div class="card"><div class="metric-label">PLAYER DATA</div><div id="playerCoverage" style="font-weight:700;margin:8px 0"></div><p id="playerMessage" class="hint"></p>
- <button class="primary" onclick="showPage('manualMatches')">選手成績を手入力する</button>
+ <button class="primary" onclick="showPage('manualMatches')">選手成績を手入力する</button><button class="secondary" style="width:100%;margin-top:10px" onclick="showPage('roster')">所属選手リスト・選手設定</button>
  <button class="secondary" style="width:100%;margin-top:10px" id="syncPlayers" onclick="syncObserved({force:true})">今すぐ選手データを更新</button>
  <p class="hint" id="autoPlayerStatus"></p><button class="secondary" style="width:100%;margin:6px 0" onclick="showPage('connection')">自動取得の設定</button>
  <button id="playerImport" class="secondary" style="width:100%" onclick="document.getElementById('playerFile').click()">選手データを取り込む</button><input id="playerFile" type="file" class="hidden" accept=".zip,.json,application/json,application/zip" onchange="importPlayers(event)">
  <details style="margin-top:15px"><summary style="color:var(--muted);font-size:14px">取得する試合ID</summary><p class="hint">GitHub Actionsで取得するIDを最大10件ずつコピーします。</p><div class="field"><label for="playerIds" id="playerBatchLabel"></label><textarea id="playerIds" rows="2" readonly></textarea></div><div class="actions"><button class="secondary" id="copyPlayerIds" onclick="copyPlayerIds()">試合IDをコピー</button><button class="secondary" id="prevPlayerIds" onclick="playerOffset=Math.max(0,playerOffset-10);renderPlayers()">前へ</button><button class="secondary" id="nextPlayerIds" onclick="playerOffset+=10;renderPlayers()">次へ</button></div><label class="hint"><input style="width:auto;min-height:0" type="checkbox" onchange="playerRetry=this.checked;playerOffset=0;renderPlayers()"> 取得済みも含める</label></details>
  </div>
- <div class="card form" style="margin-top:12px"><div class="two"><div class="field"><label for="playerYear">観戦年</label><select id="playerYear" onchange="playerFilterChanged()"><option value="all">通算</option></select></div><div class="field"><label for="playerTeam">クラブ</label><select id="playerTeam" onchange="playerFilterChanged()"><option value="my">マイクラブ</option></select></div></div>
+ <div class="card form" style="margin-top:12px"><div class="two"><div class="field"><label for="playerYear">シーズン・観戦年</label><select id="playerYear" onchange="playerFilterChanged()"><option value="all">通算</option></select></div><div class="field"><label for="playerTeam">クラブ</label><select id="playerTeam" onchange="playerFilterChanged()"><option value="my">マイクラブ</option></select></div></div>
  <div class="field"><label for="playerSort">ランキング</label><select id="playerSort" onchange="playerFilterChanged()"><option value="appearances">出場試合数</option><option value="goals">得点</option><option value="assists">アシスト</option><option value="starts">先発</option><option value="minutes">出場時間</option><option value="yellow">イエロー</option><option value="red">レッド</option></select></div></div>
  <div class="sectionhead"><div class="eyebrow">選手ランキング</div><span id="playerCount" class="hint"></span></div>
  <div class="player-row player-heading"><span></span><span>選手</span><span>出場</span><span>得点</span><span id="playerExtraHeading">アシスト</span></div><div id="playerList"></div><button id="playerMore" class="secondary hidden" onclick="playerLimit+=60;renderPlayers()">さらに60人表示</button><p id="playerDisclaimer" class="hint"></p>
 </section>
+<section id="roster" class="page">
+ <div class="clubhead"><h1 class="heading">所属選手リスト</h1><button class="secondary" onclick="showPage('players')">戻る</button></div>
+ <div class="card form"><div class="field"><label for="rosterTeam">クラブ</label><select id="rosterTeam" onchange="rosterFilter()"></select></div><div class="field"><label for="rosterSeason">シーズン</label><select id="rosterSeason" onchange="rosterFilter()"></select></div></div>
+ <div class="eyebrow">所属選手の追加</div><div class="card form"><div class="field"><label for="rosterExisting">登録済み選手</label><select id="rosterExisting"></select></div><div class="field"><label for="rosterName">新規選手名（登録済みを選ばない場合）</label><input id="rosterName" maxlength="100" placeholder="例：池田 昌生"></div><div class="two"><div class="field"><label for="rosterNumber">背番号</label><input id="rosterNumber" type="number" min="0" max="999" placeholder="任意"></div><div class="field"><label for="rosterPosition">ポジション</label><select id="rosterPosition"><option value="">任意</option><option value="G">GK</option><option value="D">DF</option><option value="M">MF</option><option value="F">FW</option></select></div></div><button class="primary" onclick="addRosterMember()">所属選手を登録</button><p class="hint">登録しても出場回数には加算されません。試合の入力時に選択してください。</p></div>
+ <div class="eyebrow">選手一覧</div><details class="card" style="margin-bottom:10px"><summary>日本語名をまとめて編集</summary><div class="form" id="rosterNames" style="margin-top:10px"></div><button class="secondary" onclick="saveRosterNames()">日本語名をまとめて保存</button></details><div id="rosterList"></div><div class="eyebrow">選手設定のバックアップ</div><div class="card form"><p class="hint">日本語名、登録写真、所属リストを保存・復元します。観戦記録のバックアップとは別です。</p><button class="secondary" onclick="exportProfiles()">選手設定を書き出す</button><button class="secondary" onclick="document.getElementById('profileImport').click()">選手設定を復元する</button><input class="hidden" id="profileImport" type="file" accept=".json,application/json" onchange="importProfiles(event)"></div>
+</section>
+<input type="file" id="profilePhotoFile" class="hidden" accept="image/*" onchange="photoFromFile(event)">
 <section id="playerDetail" class="page"><div class="clubhead"><h1 class="heading">選手詳細</h1><button class="secondary" onclick="showPage('players')">戻る</button></div><div id="playerDetailBody"></div></section>
 <section id="manualMatches" class="page">
  <div class="clubhead"><h1 class="heading">選手成績を手入力</h1><button class="secondary" onclick="showPage('players')">戻る</button></div>
@@ -248,11 +257,11 @@ function showPage(id){
  }
  activePage=id;
  document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===id));
- const navId=['players','playerDetail','manualMatches'].includes(id)||(['matchDetail','manualPlayers'].includes(id)&&['manualMatches','players'].includes(detailReturn)||id==='add'&&formReturn==='manualMatches')?'stats':['matchDetail','manualPlayers'].includes(id)?detailReturn:id==='add'?(formReturn==='matchDetail'?detailReturn:formReturn):id;
+ const navId=['players','playerDetail','manualMatches','roster'].includes(id)||(['matchDetail','manualPlayers'].includes(id)&&['manualMatches','players'].includes(detailReturn)||id==='add'&&formReturn==='manualMatches')?'stats':['matchDetail','manualPlayers'].includes(id)?detailReturn:id==='add'?(formReturn==='matchDetail'?detailReturn:formReturn):id;
  document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===navId));
  if(id==='connection')renderConnection();
  if(id==='settings'){$('myClub').value=club.name;$('clubAliases').value=club.aliases.join('\n');}
- render();if(id==='matchDetail')renderDetail();if(id==='catalog')renderCatalog();if(id==='players')renderPlayers();if(id==='playerDetail')renderPlayerDetail();if(id==='manualMatches')renderManualMatchPicker();if(id==='manualPlayers')renderManualEditor();window.scrollTo(0,0);
+ render();if(id==='matchDetail')renderDetail();if(id==='catalog')renderCatalog();if(id==='players')renderPlayers();if(id==='playerDetail')renderPlayerDetail();if(id==='manualMatches')renderManualMatchPicker();if(id==='manualPlayers')renderManualEditor();if(id==='roster')renderRoster();window.scrollTo(0,0);
 }
 function clearFormError(){$('formError').innerHTML='';$('formError').classList.add('hidden');}
 function formError(message,duplicate=null){
@@ -354,8 +363,8 @@ const seenRows=()=>matches.filter(m=>m.attended==='yes');
 const clubRows=()=>seenRows().map(perspective).filter(Boolean);
 function renderStats(){
  const all=clubRows(),seen=seenRows(),sel=$('year'),chosen=sel.value||'all',years=[...new Set(all.map(m=>m.date.slice(0,4)))].sort().reverse();
- sel.innerHTML='<option value="all">通算</option>'+years.map(y=>'<option value="'+y+'">'+y+'年</option>').join('');sel.value=years.includes(chosen)?chosen:'all';
- const rows=sel.value==='all'?all:all.filter(m=>m.date.startsWith(sel.value+'-')),s=count(rows),st=streak(rows);
+ const periods=periodOptions(all);sel.innerHTML=optionMarkup(periods);sel.value=periods.some(([v])=>v===chosen)?chosen:'all';
+ const rows=all.filter(m=>inPeriod(m,sel.value)),s=count(rows),st=streak(rows);
  $('statClub').textContent=club.name;
  $('statMain').innerHTML=summary(s);
  $('goalStats').innerHTML=tile('得点',s.gf)+tile('失点',s.ga)+tile('得失点差',signed(s.gf-s.ga))+tile('アウェイ観戦',rows.filter(m=>m.venueSide==='アウェイ').length);
@@ -365,7 +374,7 @@ function renderStats(){
  $('byCompetition').innerHTML=groups(rows,m=>str(m.competition));
  $('byOpponent').innerHTML=groups(rows,m=>m.opponent);
  $('byStadium').innerHTML=groups(rows,m=>str(m.stadium));
- const allFiltered=sel.value==='all'?seen:seen.filter(m=>m.date.startsWith(sel.value+'-'));
+ const allFiltered=seen.filter(m=>inPeriod(m,sel.value));
  $('allStats').innerHTML='<div class="group-numbers"><span>全試合 <b>'+allFiltered.length+'</b></span><span>マイクラブ <b>'+rows.length+'</b></span><span>他クラブ同士 <b>'+(allFiltered.length-rows.length)+'</b></span></div>';
 }
 function render(){
@@ -661,7 +670,7 @@ function playerOutcome(m,home){
 function playerRows(year='all',team='my'){
  const out=[];
  for(const x of observePlayerFixtures()){
-  if(year!=='all'&&!x.m.date.startsWith(year+'-'))continue;
+  if(!inPeriod(x.m,year))continue;
   for(const side of ['home','away'])for(const p of effectiveSideRows(x.m,x.data,side)){
    if(team==='my'&&!isClub(p.team)||team.startsWith('team:')&&teamKey(p.team)!==teamKey(team.slice(5)))continue;
    out.push({...p,date:x.m.date,fixtureId:x.id,opponent:side==='home'?x.m.away:x.m.home,outcome:playerOutcome(x.m,side==='home')});
@@ -682,7 +691,7 @@ function fieldDisplay(a,k){const v=a.values[k];return v.known===0?'—':String(v
 async function loadPlayerData(){
  try{const db=await openCatalogDb();playerData=await new Promise((ok,no)=>{const req=db.transaction('catalog','readonly').objectStore('catalog').get('playerDetailsV5');req.onsuccess=()=>ok(Array.isArray(req.result)?req.result:[]);req.onerror=()=>no(req.error);});playerLoaded=true;}
  catch{playerMessage='保存データを読み込めません。再起動してください。';}
- if(activePage==='players')renderPlayers();if(activePage==='matchDetail')renderManualMatchLinks();
+ if(activePage==='players')renderPlayers();if(activePage==='matchDetail')renderManualMatchLinks();if(activePage==='roster')renderRoster();
 }
 async function mergePlayerData(next){
  const db=await openCatalogDb();
@@ -731,7 +740,7 @@ function renderPlayers(){
  $('copyPlayerIds').disabled=!ids.length;$('nextPlayerIds').disabled=playerOffset+10>=ids.length;$('prevPlayerIds').disabled=playerOffset===0;
  const years=[...new Set(obs.map(x=>x.m.date.slice(0,4)))].sort().reverse(),teams=[...new Set(obs.flatMap(x=>[x.m.home,x.m.away]))].sort((a,b)=>a.localeCompare(b,'ja'));
  const year=$('playerYear'),team=$('playerTeam'),y=year.value||'all',t=team.value||'my';
- year.innerHTML=optionMarkup([['all','通算'],...years.map(x=>[x,x+'年'])]);year.value=years.includes(y)?y:'all';
+ const periods=periodOptions(obs.map(x=>x.m));year.innerHTML=optionMarkup(periods);year.value=periods.some(([v])=>v===y)?y:'all';
  team.innerHTML=optionMarkup([['my','マイクラブ'],['all','全クラブ'],...teams.map(x=>['team:'+x,x])]);team.value=t==='all'||t==='my'||teams.some(x=>'team:'+x===t)?t:'my';
  const sort=$('playerSort').value||'appearances',rows=playerRows(year.value,team.value),players=aggregatePlayers(rows);
  const extra=['starts','minutes','yellow','red'].includes(sort)?sort:'assists';$('playerExtraHeading').textContent=extra==='minutes'?'分':extra==='yellow'?'警告':extra==='red'?'退場':extra==='starts'?'先発':'アシスト';
@@ -747,7 +756,7 @@ function renderPlayerDetail(){
  const rows=playerRows($('playerYear').value||'all',$('playerTeam').value||'my').filter(p=>p.id===selectedPlayer),a=aggregatePlayers(rows)[0];
  if(!a){$('playerDetailBody').innerHTML='<div class="empty">対象の観戦記録がありません。</div>';return;}
  const known=a.w+a.d+a.l;
- $('playerDetailBody').innerHTML='<div class="card">'+playerAvatar(a,true)+'<h1 class="heading">'+esc(shownPlayerName(a))+'</h1><button class="secondary" onclick="editPlayerName()">選手名を日本語で登録</button><p class="clubname">'+esc(a.teams.join(' / ')+(profileLabel(a)?' · '+profileLabel(a):''))+'</p><div class="metric">'+a.appearances+'<span style="font-size:14px"> 試合出場</span></div></div><div class="metrics statgrid">'+playerFields.map(k=>tile(playerLabels[k],fieldDisplay(a,k))).join('')+'</div><div class="eyebrow">出場した試合のチーム成績</div><div class="card">'+summary({...a,n:a.appearances})+'</div><div class="eyebrow">観戦した出場試合</div><div class="card">'+rows.sort((a,b)=>b.date.localeCompare(a.date)).map(p=>'<div class="group"><div class="clubhead"><strong>'+esc(p.team)+' vs '+esc(p.opponent)+'</strong><span class="resulttag '+p.outcome+'">'+({w:'勝利',d:'引分',l:'敗戦',u:'未確定'}[p.outcome])+'</span></div><div class="hint">'+esc(p.date)+' · '+(p.starts===1?'先発':p.starts===0?'途中出場':'出場')+' · '+(p.minutes===null?'—':p.minutes+'分')+' · 得点 '+(p.goals??'—')+' / アシスト '+(p.assists??'—')+'</div></div>').join('')+'</div><p class="hint">— はデータなし、* は一部の試合のみの合計。勝敗は現在の観戦記録のスコアで集計します。</p>';
+ $('playerDetailBody').innerHTML='<div class="card">'+playerAvatar(a,true)+'<h1 class="heading">'+esc(shownPlayerName(a))+'</h1><button class="secondary" onclick="editPlayerName()">選手名を日本語で登録・修正</button>'+profileControls(a.id)+'<p class="clubname">'+esc(a.teams.join(' / ')+(profileLabel(a)?' · '+profileLabel(a):''))+'</p><div class="metric">'+a.appearances+'<span style="font-size:14px"> 試合出場</span></div></div><div class="metrics statgrid">'+playerFields.map(k=>tile(playerLabels[k],fieldDisplay(a,k))).join('')+'</div><div class="eyebrow">出場した試合のチーム成績</div><div class="card">'+summary({...a,n:a.appearances})+'</div><div class="eyebrow">観戦した出場試合</div><div class="card">'+rows.sort((a,b)=>b.date.localeCompare(a.date)).map(p=>'<div class="group"><div class="clubhead"><strong>'+esc(p.team)+' vs '+esc(p.opponent)+'</strong><span class="resulttag '+p.outcome+'">'+({w:'勝利',d:'引分',l:'敗戦',u:'未確定'}[p.outcome])+'</span></div><div class="hint">'+esc(p.date)+' · '+(p.starts===1?'先発':p.starts===0?'途中出場':'出場')+' · '+(p.minutes===null?'—':p.minutes+'分')+' · 得点 '+(p.goals??'—')+' / アシスト '+(p.assists??'—')+'</div></div>').join('')+'</div><p class="hint">— はデータなし、* は一部の試合のみの合計。勝敗は現在の観戦記録のスコアで集計します。</p>';
 }
 
 // Personal API connection. Only the fixture ID is sent to the fixed Worker.
@@ -938,6 +947,7 @@ function editPlayerName(){
 }
 function shownPlayerName(a){return typeof playerNames[a.id]==='string'&&str(playerNames[a.id])?playerNames[a.id]:a.name;}
 function playerPhoto(p){
+ if(validPhoto(profileData.photos[p.id]))return profileData.photos[p.id];
  if(typeof p.photo!=='string')return '';
  try{const u=new URL(p.photo);if(u.protocol==='https:'&&u.hostname==='media.api-sports.io'&&u.pathname==='/football/players/'+p.id+'.png'&&!u.search&&!u.hash)return u.href;}catch{}
  return '';
@@ -1007,10 +1017,11 @@ function manualCandidates(team){
  const map=new Map(),add=(p,t,date)=>{
   if(!isPlayerId(p.id)||!str(p.name))return;
   const old=map.get(p.id),same=teamKey(t)===teamKey(team);
-  if(!old||same&&!old.same||same===old.same&&date>=old.date)map.set(p.id,{...p,team:t,date,same});
+  if(!old||same&&!old.same||same===old.same&&date>=old.date)map.set(p.id,{...p,photo:p.photo||old?.photo||null,team:t,date,same});
  };
  for(const f of playerData)for(const p of array(f.rows))add(p,p.team,f.date);
  for(const m of matches)for(const side of ['home','away'])for(const p of manualRowsFor(m,side)||[])add(p,m[side],m.date);
+ for(const p of profileData.roster.filter(validRosterEntry))add(p,p.team,p.season.replace('season:',''));
  return [...map.values()].sort((a,b)=>Number(b.same)-Number(a.same)||shownPlayerName(a).localeCompare(shownPlayerName(b),'ja'));
 }
 function draftPlayer(p={}){
@@ -1029,7 +1040,7 @@ function renderManualEditor(){
  const m=manualRecord();if(!m){$('manualEditor').innerHTML='<div class="empty">記録を開き直してください。</div>';return;}
  const side=manualDraft.side,rows=manualDraft.rows,candidates=manualCandidates(m[side]),used=new Set(rows.map(p=>p.id));
  $('manualEditor').innerHTML='<div class="card"><div class="hint">'+esc(m.date)+' · '+esc(m.competition)+'</div><div class="clubname" style="margin:8px 0">'+esc(m[side])+'</div><div class="hint">'+esc(m.home)+' '+m.hg+' - '+m.ag+' '+esc(m.away)+'</div><p class="hint">実際に出場した選手だけを登録。空欄は不明、0は実際に0だった場合に入力してください。手入力したチームは自動取得より優先されます。</p></div>'+
- '<div class="card form" style="margin-top:12px"><div class="field"><label for="manualExisting">登録済みの選手を追加</label><select id="manualExisting"><option value="">選手を選択</option>'+candidates.filter(p=>!used.has(p.id)).map(p=>'<option value="'+esc(p.id)+'">'+esc(shownPlayerName(p)+' · '+p.team+(p.number!=null?' #'+p.number:''))+'</option>').join('')+'</select></div><button class="secondary" onclick="addExistingManual()">選んだ選手を追加</button><button class="secondary" onclick="addManualRow()">＋ 新しい選手を入力</button><details><summary class="muted">名前をまとめて入力</summary><div class="field" style="margin-top:8px"><textarea id="manualBulk" placeholder="選手名を1行に1人ずつ入力"></textarea></div><button class="secondary" onclick="addBulkManual()">一括追加</button></details></div>'+
+ '<div class="card form" style="margin-top:12px"><div class="field"><label for="manualExisting">登録済みの選手を追加</label><select id="manualExisting"><option value="">選手を選択</option>'+candidates.filter(p=>!used.has(p.id)).map(p=>'<option value="'+esc(p.id)+'">'+esc(shownPlayerName(p)+' · '+p.team+(p.number!=null?' #'+p.number:''))+'</option>').join('')+'</select></div><button class="secondary" onclick="addExistingManual()">選んだ選手を追加</button><button class="secondary" onclick="addManualRow()">＋ 新しい選手を入力</button>'+manualRosterMarkup(m,used)+'<details><summary class="muted">名前をまとめて入力</summary><div class="field" style="margin-top:8px"><textarea id="manualBulk" placeholder="選手名を1行に1人ずつ入力"></textarea></div><button class="secondary" onclick="addBulkManual()">一括追加</button></details></div>'+
  '<div class="eyebrow">出場選手 '+rows.length+'人</div>'+
  (rows.map((p,i)=>{
   const num=(k,label,max)=>'<div class="field"><label>'+label+'</label><input aria-label="'+label+'" type="number" min="0" max="'+max+'" step="1" inputmode="numeric" placeholder="—" value="'+esc(p[k])+'" oninput="updateManualRow('+i+',\''+k+'\',this.value)"></div>';
@@ -1098,6 +1109,108 @@ function clearManualPlayers(){
  if(keep)n.manualPlayersV7={identity:manualIdentity(m),[other]:keep};else delete n.manualPlayersV7;
  if(saveMatches(matches.map(x=>x===m?n:x))){manualDraft=null;detailRecord=n;showPage('matchDetail');showToast('手入力を解除しました');}
 }
+
+// v8: date-based season groups; calendar-year filtering is retained.
+function seasonKey(m){
+ const year=Number(m.date.slice(0,4)),month=Number(m.date.slice(5,7));
+ if(/百年構想/.test(m.competition||''))return 'season:2026-transition';
+ if(year<2026)return 'season:'+year;
+ if(year===2026&&month<7)return 'season:2026-transition';
+ return 'season:'+ (month>=7?year:year-1)+'-'+String((month>=7?year+1:year)%100).padStart(2,'0');
+}
+function seasonLabel(s){return s==='season:2026-transition'?'2026年 百年構想期（1〜6月）':s.slice(7)+'シーズン';}
+function periodOptions(ms){const ys=[...new Set(ms.map(m=>m.date.slice(0,4)))].sort().reverse(),ss=[...new Set(ms.map(seasonKey))].sort((a,b)=>b.replace('2026-transition','2026-00').localeCompare(a.replace('2026-transition','2026-00')));
+ return [['all','通算'],...ss.map(s=>[s,seasonLabel(s)]),...ys.map(y=>[y,y+'年（暦年）'])];}
+function inPeriod(m,p){return !p||p==='all'||(p.startsWith('season:')?seasonKey(m)===p:m.date.startsWith(p+'-'));}
+// Profiles are private to this device, separate from match records and API data.
+const PROFILE_KEY='jrecord_profiles_v8';
+let profileData=readLocalObject(PROFILE_KEY,{});
+if(!Array.isArray(profileData.roster))profileData.roster=[];
+if(!profileData.photos||typeof profileData.photos!=='object'||Array.isArray(profileData.photos))profileData.photos={};
+function validPhoto(v){return typeof v==='string'&&v.length<=65000&&/^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(v);}
+function validRosterEntry(p){return p&&isPlayerId(p.id)&&typeof p.name==='string'&&p.name.length<=100&&str(p.name)&&typeof p.team==='string'&&p.team.length<=100&&str(p.team)&&typeof p.season==='string'&&/^season:(?:\d{4}(?:-\d{2})?|2026-transition)$/.test(p.season)&&(p.number==null||Number.isInteger(p.number)&&p.number>=0&&p.number<=999)&&(p.position==null||['G','D','M','F'].includes(p.position));}
+function saveProfiles(next){
+ try{localStorage.setItem(PROFILE_KEY,JSON.stringify(next));profileData=next;return true;}catch{showToast('選手設定を保存できません。端末の空き容量を確認してください。');return false;}
+}
+function saveJapaneseName(id,name){
+ if(!isPlayerId(id))return false;
+ const next={...playerNames},v=str(name).slice(0,100);
+ if(v)next[id]=v;else delete next[id];
+ try{localStorage.setItem(NAMES_KEY,JSON.stringify(next));playerNames=next;return true;}catch{showToast('保存できませんでした。');return false;}
+}
+function renameRosterPlayer(id){const p=allRosterPlayers().find(p=>p.id===id);if(!p)return;const v=prompt('日本語の選手名（空欄で元の表記）',shownPlayerName(p));if(v!==null&&saveJapaneseName(id,v))renderRoster();}
+function profileControls(id){const arg=esc(JSON.stringify(id));return '<div class="actions" style="margin:12px 0"><button class="secondary" onclick="chooseProfilePhoto('+arg+')">顔写真を登録</button>'+ (validPhoto(profileData.photos[id])?'<button class="secondary" onclick="removeProfilePhoto('+arg+')">登録写真を解除</button>':'')+'</div>';}
+let photoTarget=null;
+function chooseProfilePhoto(id){if(!isPlayerId(id))return;photoTarget=id;$('profilePhotoFile').click();}
+function refreshProfilePage(){if(activePage==='roster')renderRoster();if(activePage==='playerDetail')renderPlayerDetail();if(activePage==='players')renderPlayers();}
+function removeProfilePhoto(id){if(!confirm('登録した顔写真を解除しますか？ APIの写真がある場合は元に戻ります。'))return;const photos={...profileData.photos};delete photos[id];if(saveProfiles({...profileData,photos}))refreshProfilePage();}
+async function photoFromFile(e){
+ const file=e.target.files[0],id=photoTarget;e.target.value='';photoTarget=null;
+ if(!file||!isPlayerId(id))return;
+ if(file.size>25*1024*1024){showToast('25MB以下の画像を選んでください。');return;}
+ let url;
+ try{
+  url=URL.createObjectURL(file);const img=new Image();await new Promise((ok,no)=>{img.onload=ok;img.onerror=no;img.src=url;});
+  const c=document.createElement('canvas');c.width=c.height=192;const ctx=c.getContext('2d'),side=Math.min(img.naturalWidth,img.naturalHeight);
+  if(!side||!ctx)throw Error();ctx.fillStyle='#fff';ctx.fillRect(0,0,192,192);ctx.drawImage(img,(img.naturalWidth-side)/2,(img.naturalHeight-side)/2,side,side,0,0,192,192);
+  let photo=c.toDataURL('image/jpeg',.82);if(!validPhoto(photo))photo=c.toDataURL('image/jpeg',.6);if(!validPhoto(photo))throw Error();
+  if(saveProfiles({...profileData,photos:{...profileData.photos,[id]:photo}})){refreshProfilePage();showToast('顔写真を登録しました');}
+ }catch{showToast('画像を読み込めません。JPEG・PNGなどの画像を選んでください。');}
+ finally{if(url)URL.revokeObjectURL(url);}
+}
+// Team and season roster from observed games plus explicitly registered memberships.
+function rosterRows(team,season='all'){
+ const list=new Map(),put=(p,date,explicit=false)=>{
+  if(!isPlayerId(p.id)||teamKey(p.team)!==teamKey(team)||!str(p.name))return;
+  const old=list.get(p.id);if(!old||explicit||(!old.explicit&&date>=old.date))list.set(p.id,{...p,photo:p.photo||old?.photo||null,date,explicit,same:true});
+ };
+ for(const x of observePlayerFixtures())if(inPeriod(x.m,season))for(const side of ['home','away'])for(const p of effectiveSideRows(x.m,x.data,side))put(p,x.m.date);
+ for(const p of profileData.roster.filter(validRosterEntry))if(season==='all'||p.season===season)put(p,'',true);
+ return [...list.values()].sort((a,b)=>(a.number??999)-(b.number??999)||shownPlayerName(a).localeCompare(shownPlayerName(b),'ja'));
+}
+function allRosterPlayers(){const map=new Map();for(const f of playerData)for(const p of array(f.rows))map.set(p.id,p);for(const m of matches)for(const side of ['home','away'])for(const p of manualRowsFor(m,side)||[])map.set(p.id,{...p,team:m[side]});for(const p of profileData.roster.filter(validRosterEntry))map.set(p.id,p);return [...map.values()];}
+let rosterTeam='',rosterSeason='';
+function renderRoster(){
+ const teams=[...new Set([club.name,...matches.flatMap(m=>[canon(m.home),canon(m.away)]),...profileData.roster.filter(validRosterEntry).map(p=>p.team)])].sort((a,b)=>a.localeCompare(b,'ja'));
+ rosterTeam=teams.find(t=>teamKey(t)===teamKey(rosterTeam))||club.name;
+ const today=new Date(),date=today.getFullYear()+'-'+String(today.getMonth()+1).padStart(2,'0')+'-01',current=seasonKey({date});
+ const ss=[...new Set([current,...periodOptions(matches).map(x=>x[0]).filter(s=>s.startsWith('season:')),...profileData.roster.filter(validRosterEntry).map(p=>p.season)])].sort((a,b)=>b.replace('2026-transition','2026-00').localeCompare(a.replace('2026-transition','2026-00')));
+ if(!ss.includes(rosterSeason))rosterSeason=ss[0];
+ $('rosterTeam').innerHTML=optionMarkup(teams.map(t=>[t,t]));$('rosterTeam').value=rosterTeam;
+ $('rosterSeason').innerHTML=optionMarkup(ss.map(s=>[s,seasonLabel(s)]));$('rosterSeason').value=rosterSeason;
+ const rows=rosterRows(rosterTeam,rosterSeason),used=new Set(rows.map(p=>p.id));
+ $('rosterExisting').innerHTML=optionMarkup([['','選手を選ぶ'],...manualCandidates(rosterTeam).filter(p=>!used.has(p.id)).map(p=>[String(p.id),shownPlayerName(p)+' · '+p.team])]);
+ $('rosterNames').innerHTML=rows.map(p=>'<div class="field"><label>'+esc(p.name)+' '+esc(profileLabel(p))+'</label><input class="roster-japanese-name" data-id="'+esc(p.id)+'" maxlength="100" value="'+esc(playerNames[p.id]||(/[ぁ-んァ-ヶ一-龯]/.test(p.name)?p.name:''))+'" placeholder="日本語名"></div>').join('');
+ $('rosterList').innerHTML=rows.map(p=>{const arg=esc(JSON.stringify(p.id));return '<div class="card roster-player">'+playerAvatar(p,true)+'<strong>'+esc(shownPlayerName(p))+'</strong><p class="hint">'+esc(profileLabel(p)||'背番号・ポジション未登録')+(p.explicit?' · 登録済み':' · 観戦記録から')+'</p><div class="actions"><button class="secondary" onclick="renameRosterPlayer('+arg+')">日本語名を編集</button><button class="secondary" onclick="editRosterMember('+arg+')">背番号・位置</button></div>'+profileControls(p.id)+(p.explicit?'<button class="secondary" onclick="removeRosterMember('+arg+')">所属リスト登録を解除</button>':'')+'</div>';}).join('')||'<div class="empty">登録済みの所属選手はいません。</div>';
+}
+function rosterFilter(){rosterTeam=$('rosterTeam').value;rosterSeason=$('rosterSeason').value;renderRoster();}
+function upsertRoster(p){if(!validRosterEntry(p))return false;const rows=profileData.roster.filter(r=>!(r.id===p.id&&teamKey(r.team)===teamKey(p.team)&&r.season===p.season));return saveProfiles({...profileData,roster:[...rows,p]});}
+function addRosterMember(){
+ const choice=$('rosterExisting').value,source=choice?manualCandidates(rosterTeam).find(p=>String(p.id)===choice):null;
+ let name=source?source.name:str($('rosterName').value);if(!name||name.length>100){showToast('選手名を入力してください。');return;}
+ let id=source?.id;const exact=manualCandidates(rosterTeam).filter(p=>p.same&&(norm(p.name)===norm(name)||norm(shownPlayerName(p))===norm(name)));
+ if(!id&&exact.length>1){showToast('同名の選手がいます。登録済みの選手を選んでください。');return;}
+ if(!id&&exact.length===1)id=exact[0].id;
+ if(!id)id='manual:'+crypto.randomUUID();
+ const old=source||exact[0],raw=str($('rosterNumber').value),number=raw===''?(old?.number??null):Number(raw),position=$('rosterPosition').value||({GK:'G',DF:'D',MF:'M',FW:'F'}[positionLabel(old?.position)]||null);
+ if(upsertRoster({id,name,team:rosterTeam,season:rosterSeason,number,position})){ $('rosterName').value='';$('rosterNumber').value='';$('rosterPosition').value='';renderRoster();showToast('所属選手を登録しました');}else showToast('背番号・ポジションを確認してください。');
+}
+function editRosterMember(id){const p=rosterRows(rosterTeam,rosterSeason).find(p=>p.id===id);if(!p)return;const raw=prompt('背番号（空欄で未登録）',p.number??'');if(raw===null)return;const pos=prompt('ポジション（GK / DF / MF / FW、空欄で未登録）',positionLabel(p.position));if(pos===null)return;const position=({GK:'G',DF:'D',MF:'M',FW:'F'})[str(pos).toUpperCase()]||null;if(str(pos)&&!position){showToast('ポジションを確認してください。');return;}if(upsertRoster({id,name:p.name,team:rosterTeam,season:rosterSeason,number:str(raw)===''?null:Number(raw),position}))renderRoster();else showToast('背番号を確認してください。');}
+function removeRosterMember(id){if(!confirm('所属リストから解除しますか？ 過去の出場記録は残ります。'))return;if(saveProfiles({...profileData,roster:profileData.roster.filter(p=>!(p.id===id&&teamKey(p.team)===teamKey(rosterTeam)&&p.season===rosterSeason))}))renderRoster();}
+function manualRosterMarkup(m,used){
+ const list=rosterRows(m[manualDraft.side],seasonKey(m)).filter(p=>!used.has(p.id));
+ if(!list.length)return '';
+ return '<details><summary class="muted">所属選手からまとめて追加（'+list.length+'人）</summary><div class="roster-checks">'+list.map(p=>'<label><input type="checkbox" class="manual-roster-check" value="'+esc(p.id)+'"><span>'+esc((p.number!=null?'#'+p.number+' ':'')+shownPlayerName(p)+' '+positionLabel(p.position))+'</span></label>').join('')+'</div><button class="secondary" onclick="addRosterSelections()">選択した選手を追加</button></details>';
+}
+function addRosterSelections(){const m=manualRecord();if(!m)return;const ids=new Set([...document.querySelectorAll('.manual-roster-check:checked')].map(e=>e.value));const used=new Set(manualDraft.rows.map(p=>p.id));const ps=rosterRows(m[manualDraft.side],seasonKey(m)).filter(p=>ids.has(String(p.id))&&!used.has(p.id));if(!ps.length){showToast('選手を選んでください。');return;}if(manualDraft.rows.length+ps.length>40){showToast('1チーム40人までです。');return;}for(const p of ps){const row=draftPlayer(p);for(const k of playerFields)row[k]='';manualDraft.rows.push(row);}manualDraft.dirty=true;renderManualEditor();}
+function exportProfiles(){const blob=new Blob([JSON.stringify({format:'jrecord-profiles-v8',profiles:profileData,names:playerNames},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='j-record-player-profiles.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000);}
+async function importProfiles(e){const f=e.target.files[0];e.target.value='';if(!f)return;try{const x=JSON.parse(await f.text());if(x.format!=='jrecord-profiles-v8'||!Array.isArray(x.profiles?.roster)||!x.profiles.roster.every(validRosterEntry)||!x.profiles.photos||Array.isArray(x.profiles.photos)||typeof x.profiles.photos!=='object'||!Object.entries(x.profiles.photos).every(([id,p])=>validProfileIdKey(id)&&validPhoto(p))||!x.names||Array.isArray(x.names)||typeof x.names!=='object'||!Object.entries(x.names).every(([id,n])=>validProfileIdKey(id)&&typeof n==='string'&&n.length<=100))throw Error();if(!confirm('選手名・写真・所属リストをバックアップの内容で更新しますか？ 観戦記録は変更しません。'))return;
+ const prev=profileData;if(!saveProfiles(x.profiles))return;try{localStorage.setItem(NAMES_KEY,JSON.stringify(x.names));playerNames=x.names;}catch{saveProfiles(prev);throw Error();}renderRoster();showToast('選手設定を復元しました');}catch{showToast('選手設定を復元できませんでした。');}}
+function validProfileIdKey(id){return isPlayerId(id)||/^\d+$/.test(id)&&validId(Number(id));}
+
+function saveRosterNames(){const next={...playerNames},ids=new Map(rosterRows(rosterTeam,rosterSeason).map(p=>[String(p.id),p.id]));
+ for(const el of document.querySelectorAll('.roster-japanese-name')){const id=ids.get(el.dataset.id);if(!isPlayerId(id))continue;const name=str(el.value).slice(0,100);if(name)next[id]=name;else delete next[id];}
+ try{localStorage.setItem(NAMES_KEY,JSON.stringify(next));playerNames=next;renderRoster();showToast('日本語名を保存しました');}catch{showToast('保存できませんでした。');}}
 
 render();Promise.all([loadCatalog(),loadPlayerData()]).then(()=>{renderConnection();startAutoSync()});if(storageFault)alert('保存済みの記録を読み込めません。データ保護のため上書きを停止しました。');
 
