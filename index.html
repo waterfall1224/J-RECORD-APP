@@ -59,7 +59,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .player-row{display:grid;grid-template-columns:20px minmax(0,1fr) 40px 40px 52px;gap:7px;align-items:center;text-align:left;width:100%;padding:13px 10px;border:0;border-bottom:1px solid #233247;border-radius:0;color:inherit;background:#101c2d}.player-rank{color:#78a4c0;font-size:12px;font-weight:700}.player-name{min-width:0;overflow-wrap:anywhere}.player-name strong{font-size:14px;display:block}.player-name small{font-size:11px;color:#aab8c7;display:block;margin-top:3px}.player-num{text-align:center;font-size:15px}.player-heading{font-size:11px;color:#aab8c7;background:transparent;text-align:center}.player-heading span:nth-child(2){text-align:left}.player-heading span:last-child{font-size:10px}.player-row:active{background:#1a3544}.player-avatar{width:30px;height:30px;object-fit:cover;border-radius:50%;background:#233247;margin-right:7px;float:left}.player-avatar.large{width:70px;height:70px;float:right;margin:0 0 10px 8px}.player-name{overflow:auto} #connToken{font-size:14px} </style>
 </head>
 <body>
-<header class="top"><div><div class="brand">J-RECORD</div><div class="sub">観戦記録 · v6</div></div><button class="secondary" onclick="showPage('settings')">⚙ 設定</button></header>
+<header class="top"><div><div class="brand">J-RECORD</div><div class="sub">観戦記録 · v6.1</div></div><button class="secondary" onclick="showPage('settings')">⚙ 設定</button></header>
 <main class="wrap">
 <section id="home" class="page active">
  <div class="metrics">
@@ -743,11 +743,55 @@ let syncBusy=false,syncMessage='',apiRemaining=null;
 const validConnectionToken=t=>typeof t==='string'&&/^[a-f0-9]{64}$/.test(t);
 function storeConnection(next){try{localStorage.setItem(CONN_KEY,JSON.stringify(next));connection=next;return true;}catch{syncMessage='接続設定を端末に保存できませんでした。';return false;}}
 function storeSync(){try{localStorage.setItem(SYNC_KEY,JSON.stringify(syncState));}catch{}}
+// API-Football dashboard subscriptions reset at midnight UTC (09:00 JST).
+const QUOTA_COOLDOWN=15*60*1000;
+const nextQuotaReset=t=>Math.floor(t/86400000)*86400000+86400000+60000;
+function migrateQuotaState(){
+ const old=Number(syncState.blockUntil||0);
+ if(old>0&&!syncState.blockKind){
+  const since=old-86400000;
+  syncState.blockKind='legacy';syncState.blockSince=since;
+  syncState.blockUntil=Math.min(old,nextQuotaReset(since));storeSync();
+ }
+}
+migrateQuotaState();
+function clearQuotaBlock(){
+ delete syncState.blockUntil;delete syncState.blockKind;delete syncState.blockSince;storeSync();
+}
+function quotaTime(t){
+ return new Date(t).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false});
+}
+function quotaStopMessage(){
+ const t=Number(syncState.blockUntil||0);
+ if(t<=Date.now())return '';
+ return (syncState.blockKind==='daily'?'APIの1日分の利用枠に達しました。':syncState.blockKind==='legacy'?'以前のAPI上限判定により停止中です。':'APIが一時的な利用制限を返しました。')+' 再開予定（日本時間）：'+quotaTime(t)+(syncState.blockKind==='legacy'?'。管理画面で残り回数があることを確認した場合は、接続テストから再確認できます。':'。');
+}
+function checkQuotaBeforeFetch(test=false){
+ const now=Date.now(),until=Number(syncState.blockUntil||0);
+ if(until<=now){if(until)clearQuotaBlock();return;}
+ if(test&&syncState.blockKind==='legacy'&&now-Number(syncState.blockSince||0)>=QUOTA_COOLDOWN){
+  if(!confirm('API-Footballの管理画面で、本日の残り回数があることを確認しましたか？ 確認済みの場合のみ、1回だけ接続を再確認します。'))throw Error(quotaStopMessage());
+  syncState.blockSince=now;storeSync();return;
+ }
+ throw Error(quotaStopMessage());
+}
+function applyQuotaResponse(status,remaining){
+ // Do not reuse a previous response's quota when a header is absent.
+ apiRemaining=Number.isInteger(remaining)&&remaining>=0?remaining:null;
+ const now=Date.now();
+ if(apiRemaining===0){
+  syncState.blockKind='daily';syncState.blockSince=now;syncState.blockUntil=nextQuotaReset(now);storeSync();
+ }else if(status===429){
+  syncState.blockKind='temporary';syncState.blockSince=now;syncState.blockUntil=now+QUOTA_COOLDOWN;storeSync();
+ }else if(status>=200&&status<300){
+  clearQuotaBlock();
+ }
+}
 function setSyncMessage(m){syncMessage=m;renderConnection();if(activePage==='players')renderPlayers();}
 function renderConnection(){
  const token=validConnectionToken(connection.token);
  $('connStatus').textContent=connection.enabled&&token?'接続済み・自動取得ON':token?'トークン作成済み・接続テスト待ち':'未設定';
- $('connMessage').textContent=syncMessage||'接続設定はこの端末に保存されます。';
+ $('connMessage').textContent=syncMessage||quotaStopMessage()||'接続設定はこの端末に保存されます。';
  $('connToken').value=token?connection.token:'';
  $('copyConnection').disabled=!token;$('testConnection').disabled=!token||syncBusy||!catalogLoaded||!playerLoaded;
  $('disconnectConnection').disabled=!token||syncBusy;$('generateConnection').disabled=syncBusy;
@@ -800,21 +844,20 @@ function callBudget(){
  return Math.max(0,20-calls.length);
 }
 const waitSync=ms=>new Promise(resolve=>setTimeout(resolve,ms));
-async function fetchObserved(x){
+async function fetchObserved(x,{test=false}={}){
  const now=Date.now();
- if(Number(syncState.blockUntil||0)>now)throw Error('API上限のためしばらく取得を停止しています。');
  if(!callBudget())throw Error('端末の無料枠節約上限（24時間20回）に達しました。');
+ checkQuotaBeforeFetch(test);apiRemaining=null;
  if(Number(syncState.lastCall||0)+7500>now)await waitSync(Number(syncState.lastCall)+7500-now);
  const start=Date.now();
  syncState.calls.push(start);syncState.lastCall=start;syncState.attempts={...(syncState.attempts||{}),[x.id]:start};storeSync();
  let res,body;
  try{res=await fetch(API_URL+'/fixture?id='+x.id,{headers:{Authorization:'Bearer '+connection.token},cache:'no-store',redirect:'error'});body=await res.json();}
  catch{throw Error('接続できません。通信状態を確認してください。');}
- if(Number.isInteger(body?.remaining)&&body.remaining>=0)apiRemaining=body.remaining;
- if(res.status===429||apiRemaining===0){syncState.blockUntil=Date.now()+86400000;storeSync();}
+ applyQuotaResponse(res.status,body?.remaining);
  if(!res.ok){
   if(res.status===401||res.status===503){storeConnection({...connection,enabled:false});throw Error('接続設定を確認してください。Cloudflareのシークレットとトークンが必要です。');}
-  if(res.status===429)throw Error('APIの利用上限に達しました。取得を停止します。');
+  if(res.status===429)throw Error(quotaStopMessage()||'APIが利用制限を返しました。');
   if(res.status===404||res.status===422)throw Error('対象試合のデータを取得できません（提供年度・大会などの制限）。');
   throw Error('試合データを取得できませんでした。');
  }
@@ -848,7 +891,7 @@ async function syncObserved({force=false,test=false}={}){
    if(document.visibilityState==='hidden')break;
    if(!test&&!connection.enabled)break;
    try{
-    const r=await fetchObserved(x);
+    const r=await fetchObserved(x,{test});
     if(test){storeConnection({...connection,enabled:true});}
     if(completedStatus(r.status)){
      const f=normalizePlayerFixture(r);
@@ -862,7 +905,7 @@ async function syncObserved({force=false,test=false}={}){
  }finally{
   syncBusy=false;
   const count=done?(test?'接続成功！':'更新完了：'+done+'試合'):'';
-  setSyncMessage([count,lastError,apiRemaining!==null?'API残り '+apiRemaining+'回':''].filter(Boolean).join(' ／ ')||'更新を中断しました。');
+  setSyncMessage([count,lastError,apiRemaining!==null?'API残り '+apiRemaining+'回':'',!lastError?quotaStopMessage():''].filter(Boolean).join(' ／ ')||'更新を中断しました。');
   if(done)showToast(test?'API接続成功':'試合・選手データを更新しました');
   if(activePage==='playerDetail')renderPlayerDetail();
  }
